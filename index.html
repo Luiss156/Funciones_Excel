@@ -1,0 +1,1871 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clase 4 – Funciones y Rangos en Excel</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* =====================================================
+           VARIABLES Y RESET GLOBAL
+        ===================================================== */
+        :root {
+            --verde:        #1D7A45;
+            --verde-cl:     #2ECC71;
+            --verde-bg:     #E8F8F0;
+            --amarillo:     #F5B800;
+            --amarillo-bg:  #FFFBEA;
+            --azul:         #2E86DE;
+            --azul-cl:      #AED6F1;
+            --azul-bg:      #EAF4FD;
+            --rojo:         #E74C3C;
+            --naranja:      #F39C12;
+            --naranja-bg:   #FFF3E0;
+            --morado:       #8E44AD;
+            --morado-bg:    #F3E8FF;
+            --bg:           #F0FAF4;
+            --blanco:       #FFFFFF;
+            --gris-cl:      #F4F6F8;
+            --texto:        #2D3436;
+            --sombra:       0 8px 28px rgba(0,0,0,.10);
+            --sombra-xl:    0 16px 48px rgba(0,0,0,.14);
+            --font-t:       'Fredoka One', cursive;
+            --font-b:       'Nunito', sans-serif;
+        }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: var(--font-b); background: var(--bg); color: var(--texto); overflow-x: hidden; }
+
+        /* =====================================================
+           SISTEMA DE PANTALLAS
+        ===================================================== */
+        .screen { display: none; min-height: 100vh; padding: 2rem 1.5rem 3.5rem; flex-direction: column; align-items: center; justify-content: flex-start; animation: fadeUp .5s ease both; }
+        .screen.active { display: flex; }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* =====================================================
+           BOTONES MONTESSORI
+        ===================================================== */
+        .btn { display: inline-flex; align-items: center; gap: .6rem; background: var(--azul); color: #fff; border: none; padding: 1rem 2.4rem; font-family: var(--font-t); font-size: 1.35rem; border-radius: 50px; cursor: pointer; box-shadow: 0 6px 0 #1a5fa0; transition: transform .15s, box-shadow .15s; user-select: none; margin: .6rem; }
+        .btn:hover  { transform: translateY(2px); box-shadow: 0 4px 0 #1a5fa0; }
+        .btn:active { transform: translateY(6px); box-shadow: none; }
+        .btn-verde   { background: var(--verde-cl); box-shadow: 0 6px 0 #1a9c52; }
+        .btn-verde:hover  { box-shadow: 0 4px 0 #1a9c52; }
+        .btn-amarillo { background: var(--amarillo); box-shadow: 0 6px 0 #c49000; color: #333; }
+        .btn-amarillo:hover { box-shadow: 0 4px 0 #c49000; }
+        .btn-naranja { background: var(--naranja); box-shadow: 0 6px 0 #b57a0a; }
+        .btn-morado  { background: var(--morado);  box-shadow: 0 6px 0 #6c3384; }
+        .btn-rojo    { background: var(--rojo);    box-shadow: 0 6px 0 #a93226; }
+        .btn-sm { padding: .55rem 1.5rem; font-size: 1rem; margin: .3rem; }
+
+        /* =====================================================
+           TIPOGRAFÍA
+        ===================================================== */
+        .sec-titulo { font-family: var(--font-t); font-size: 2.5rem; color: var(--verde); text-align: center; margin-bottom: .4rem; }
+        .sec-desc   { font-size: 1.1rem; color: #555; text-align: center; max-width: 720px; margin-bottom: 1.5rem; line-height: 1.7; }
+
+        /* =====================================================
+           TOAST
+        ===================================================== */
+        .toast { position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%) translateY(130px); background: var(--verde-cl); color: #fff; padding: .9rem 2rem; border-radius: 50px; font-family: var(--font-t); font-size: 1.15rem; box-shadow: var(--sombra-xl); transition: transform .4s cubic-bezier(.175,.885,.32,1.275); z-index: 9999; display: flex; align-items: center; gap: .7rem; max-width: 92vw; text-align: center; }
+        .toast.show  { transform: translateX(-50%) translateY(0); }
+        .toast.error { background: var(--rojo); }
+
+        /* =====================================================
+           TABS
+        ===================================================== */
+        .tabs-bar { display: flex; gap: .5rem; flex-wrap: wrap; justify-content: center; margin-bottom: 1.5rem; }
+        .tab-btn  { background: #fff; border: 3px solid #e0e0e0; border-radius: 50px; padding: .5rem 1.2rem; font-family: var(--font-b); font-weight: 800; font-size: .95rem; cursor: pointer; transition: all .2s; user-select: none; color: #555; }
+        .tab-btn:hover  { border-color: var(--verde-cl); color: var(--verde); }
+        .tab-btn.activo { background: var(--verde-cl); border-color: var(--verde-cl); color: #fff; }
+        .tab-panel      { display: none; width: 100%; animation: fadeUp .3s ease both; }
+        .tab-panel.activo { display: flex; flex-direction: column; align-items: center; }
+
+        /* =====================================================
+           1. PORTADA
+        ===================================================== */
+        #portada { background: linear-gradient(135deg, #d4f7e5 0%, #fff9e6 55%, #dce8fb 100%); justify-content: center; text-align: center; gap: 1rem; }
+        .portada-badge { display: inline-flex; align-items: center; gap: .5rem; background: var(--verde); color: #fff; font-family: var(--font-t); font-size: 1.1rem; padding: .4rem 1.4rem; border-radius: 50px; }
+        .portada-titulo { font-family: var(--font-t); font-size: 3.3rem; color: var(--verde); text-shadow: 3px 3px 0 rgba(255,255,255,.7); animation: latido 2.5s ease-in-out infinite; line-height: 1.1; }
+        .portada-sub    { font-size: 1.25rem; font-weight: 700; color: #444; max-width: 600px; }
+        @keyframes latido { 0%,100% { transform: scale(1); } 50% { transform: scale(1.03); } }
+
+        /* Mini grilla decorativa de portada */
+        .portada-grid-deco { display: grid; grid-template-columns: repeat(5, 52px); grid-template-rows: repeat(4, 32px); gap: 3px; padding: 10px; background: rgba(255,255,255,.6); border-radius: 14px; box-shadow: var(--sombra); margin: .5rem auto; }
+        .pgd-hdr { background: var(--verde); border-radius: 4px; }
+        .pgd-hl  { background: #a8e6cf; border-radius: 4px; border: 2px solid var(--verde-cl); animation: pgdPulse 2s ease-in-out infinite; }
+        .pgd-hl:nth-child(even) { animation-delay: .3s; }
+        .pgd-cell { background: #fff; border-radius: 4px; border: 1px solid #ddd; }
+        .pgd-label { display: flex; align-items: center; justify-content: center; font-family: var(--font-t); font-size: .6rem; color: var(--verde); background: var(--verde-bg); border-radius: 4px; }
+        @keyframes pgdPulse { 0%,100% { background: #a8e6cf; } 50% { background: var(--verde-cl); } }
+
+        /* =====================================================
+           2. TEORÍA
+        ===================================================== */
+        #teoria { background: var(--blanco); }
+        .theory-card { background: var(--gris-cl); border-radius: 24px; padding: 2rem; border: 3px solid #e0e0e0; max-width: 820px; width: 100%; display: flex; flex-direction: column; align-items: center; text-align: center; }
+        .tc-ico { font-size: 3.8rem; margin-bottom: .7rem; }
+        .tc-tit { font-family: var(--font-t); font-size: 1.95rem; margin-bottom: .7rem; }
+        .tc-txt { font-size: 1.1rem; line-height: 1.75; max-width: 580px; margin-bottom: 1.2rem; }
+
+        /* Chips de ejemplos de celdas */
+        .celda-chips { display: flex; gap: .7rem; flex-wrap: wrap; justify-content: center; margin-bottom: 1rem; }
+        .celda-chip { background: #fff; border: 3px solid var(--verde-cl); border-radius: 12px; padding: .6rem 1.1rem; font-family: 'Courier New', monospace; font-size: 1.2rem; font-weight: 900; color: var(--verde); box-shadow: 0 3px 8px rgba(46,204,113,.15); }
+        .celda-chip.col { border-color: var(--azul); color: var(--azul); }
+        .celda-chip.row { border-color: var(--naranja); color: var(--naranja); }
+
+        /* Diagrama de celda */
+        .celda-diagram { display: flex; align-items: flex-start; gap: 1.2rem; justify-content: center; flex-wrap: wrap; margin-bottom: 1rem; }
+        .cd-grid { display: grid; grid-template-columns: 30px repeat(3, 56px); grid-template-rows: 28px repeat(3, 40px); gap: 2px; }
+        .cd-hdr  { background: var(--verde); color: #fff; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: .85rem; }
+        .cd-cell { background: #fff; border: 2px solid #ddd; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: .9rem; font-weight: 700; transition: all .3s; }
+        .cd-cell.hl { background: var(--amarillo-bg); border-color: var(--amarillo); color: var(--naranja); animation: cellBlink 1s ease-in-out infinite; }
+        @keyframes cellBlink { 0%,100% { background: var(--amarillo-bg); } 50% { background: #ffe082; } }
+        .cd-legend { text-align: left; display: flex; flex-direction: column; gap: .6rem; justify-content: center; }
+        .cd-leg-row { display: flex; align-items: center; gap: .6rem; font-size: .95rem; font-weight: 700; }
+        .cd-leg-color { width: 20px; height: 20px; border-radius: 5px; flex-shrink: 0; }
+
+        /* Mini Excel para demos de rango */
+        .rango-demo { background: #fff; border: 2px solid #c8d8e4; border-radius: 14px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,.08); }
+        .rango-bar { background: #217346; color: #fff; padding: .28rem .8rem; font-size: .8rem; font-weight: 700; }
+        .rango-grid { display: inline-grid; gap: 2px; padding: 8px; background: #e8e8e8; }
+        .rng-hdr { background: #c8e6c9; color: #1D7A45; font-weight: 800; font-size: .78rem; text-align: center; padding: .25rem .4rem; border-radius: 3px; min-width: 36px; }
+        .rng-cell { background: #fff; border: 1px solid #e0e0e0; padding: .25rem .4rem; text-align: center; font-size: .82rem; font-weight: 600; border-radius: 3px; min-width: 36px; transition: background .3s, border-color .3s; }
+        .rng-cell.rng-hl { background: var(--verde-bg); border-color: var(--verde-cl); color: var(--verde); font-weight: 800; }
+
+        /* Función con rango demos */
+        .fn-range-card { border-radius: 16px; padding: 1rem 1.4rem; border: 3px solid; display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; margin-bottom: .7rem; width: 100%; max-width: 560px; }
+        .fn-range-card .fr-code { font-family: 'Courier New', monospace; font-size: 1.1rem; font-weight: 700; }
+        .fn-range-card .fr-arrow { font-size: 1.4rem; color: #aaa; }
+        .fn-range-card .fr-result { font-family: var(--font-t); font-size: 1.5rem; }
+
+        /* Misión box */
+        .mision-box { background: var(--amarillo-bg); border: 2.5px dashed var(--amarillo); border-radius: 14px; padding: 1rem 1.5rem; text-align: left; max-width: 560px; width: 100%; }
+        .mision-box h4 { color: var(--naranja); margin-bottom: .4rem; }
+        .spot { display: inline-block; margin-top: .5rem; background: var(--verde-bg); border: 2.5px solid var(--verde-cl); color: var(--verde); padding: .45rem 1.2rem; border-radius: 50px; font-weight: 800; cursor: pointer; font-size: .95rem; transition: all .2s; user-select: none; }
+        .spot:hover { background: var(--verde-cl); color: #fff; }
+
+        /* =====================================================
+           3. EXPLORACIÓN DE RANGOS – GRID INTERACTIVA
+        ===================================================== */
+        #exploracion { background: var(--azul-bg); }
+
+        /* Desafío de rango */
+        .reto-chip { font-family: var(--font-t); font-size: 2rem; color: var(--verde); background: #fff; border: 3px solid var(--verde-cl); border-radius: 16px; padding: .6rem 1.6rem; margin-bottom: 1rem; display: inline-flex; align-items: center; gap: .7rem; box-shadow: var(--sombra); }
+        .reto-desc  { font-size: 1.05rem; color: #555; margin-bottom: 1.2rem; text-align: center; max-width: 600px; }
+        .fase-dots  { display: flex; gap: .5rem; justify-content: center; margin-bottom: 1.2rem; }
+        .fase-dot   { width: 13px; height: 13px; border-radius: 50%; background: #e0e0e0; transition: all .3s; }
+        .fase-dot.activo { background: var(--verde-cl); transform: scale(1.2); }
+
+        /* Cuadrícula de celdas */
+        .expl-grid-wrap { background: #fff; border-radius: 20px; overflow: hidden; box-shadow: var(--sombra-xl); border: 3px solid #c8e6f9; }
+        .expl-grid-bar  { background: #217346; color: #fff; padding: .5rem 1rem; font-weight: 700; font-size: .88rem; display: flex; gap: .5rem; align-items: center; }
+        .egd { width: 11px; height: 11px; border-radius: 50%; }
+        .expl-grid-fx   { background: #f5f5f5; border-bottom: 1.5px solid #ddd; padding: .38rem .8rem; display: flex; align-items: center; gap: .6rem; font-size: .88rem; }
+        .efx-ref { background: #fff; border: 1.5px solid #ccc; border-radius: 4px; padding: .18rem .55rem; font-weight: 800; color: #217346; min-width: 68px; text-align: center; font-size: .88rem; }
+        .efx-val { flex: 1; font-family: 'Courier New', monospace; font-size: .85rem; color: #555; }
+
+        /* Grid CSS para la hoja */
+        .grid-sheet { display: inline-grid; gap: 0; padding: 0; }
+        .grid-corner { background: #e8e8e8; border-right: 1.5px solid #ddd; border-bottom: 1.5px solid #ddd; }
+        .grid-col-h  { background: #e8e8e8; text-align: center; padding: .3rem .5rem; font-weight: 800; font-size: .82rem; color: #555; border-right: 1.5px solid #ddd; border-bottom: 1.5px solid #ddd; }
+        .grid-row-h  { background: #e8e8e8; text-align: center; padding: .3rem .4rem; font-weight: 700; font-size: .8rem; color: #777; border-right: 1.5px solid #ddd; border-bottom: 1.5px solid #eee; }
+        .grid-cell   { background: #fff; border-right: 1.5px solid #eee; border-bottom: 1.5px solid #eee; text-align: center; padding: .32rem .4rem; font-size: .88rem; font-weight: 600; cursor: pointer; transition: all .18s; user-select: none; min-width: 48px; min-height: 34px; display: flex; align-items: center; justify-content: center; }
+        .grid-cell:hover     { background: #e3f2fd; }
+        .grid-cell.sel-start { background: #bbdefb; border-color: var(--azul); font-weight: 900; color: var(--azul); z-index: 2; outline: 2px solid var(--azul); }
+        .grid-cell.rng-sel   { background: var(--verde-bg); border-color: var(--verde-cl); font-weight: 900; color: var(--verde); }
+        .grid-cell.rng-ok    { background: #a8e6cf; border-color: var(--verde); animation: rangeOk .5s ease 2; }
+        .grid-cell.rng-err   { background: #fdecea; animation: shake .4s ease; }
+        .grid-col-h.col-hl   { background: #b2dfdb; color: #00695c; }
+        .grid-row-h.row-hl   { background: #b2dfdb; color: #00695c; }
+        @keyframes rangeOk { 0%,100% { background: #a8e6cf; } 50% { background: var(--verde-cl); } }
+        @keyframes shake    { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+
+        /* Panel de resultado del rango */
+        .rango-feedback { max-width: 700px; width: 100%; background: #fff; border: 3px solid #ddd; border-radius: 16px; padding: 1rem 1.5rem; text-align: center; margin-top: 1rem; min-height: 70px; display: flex; align-items: center; justify-content: center; gap: .8rem; font-size: 1.1rem; font-weight: 700; transition: all .3s; }
+        .rango-feedback.ok  { border-color: var(--verde-cl); background: var(--verde-bg); color: var(--verde); }
+        .rango-feedback.err { border-color: var(--rojo);     background: #fdecea;          color: var(--rojo); }
+        .rango-feedback.neutral { color: #888; }
+
+        /* =====================================================
+           4. TABLAS REALES – WALKTHROUGH
+        ===================================================== */
+        #tablas { background: linear-gradient(135deg, #e8f8f0, #fff9e6); }
+
+        .tablas-layout { display: flex; gap: 1.5rem; max-width: 900px; width: 100%; flex-wrap: wrap; align-items: flex-start; }
+        .tabla-excel-wrap { flex: 1; min-width: 240px; background: #fff; border-radius: 18px; overflow: hidden; box-shadow: var(--sombra); border: 3px solid #c8e6c9; }
+        .te-bar  { background: #217346; color: #fff; padding: .45rem .9rem; font-weight: 700; font-size: .85rem; }
+        .te-tbl  { width: 100%; border-collapse: collapse; }
+        .te-tbl th { background: #1D7A45; color: #fff; padding: .45rem .6rem; border: 1px solid #1a6b36; font-size: .88rem; text-align: center; }
+        .te-tbl td { border: 1.5px solid #e0e0e0; padding: .4rem .6rem; text-align: center; font-weight: 700; font-size: .95rem; vertical-align: middle; }
+        .te-tbl .rn { background: #e8e8e8; color: #888; font-size: .82rem; width: 32px; }
+        .te-tbl .name-cell { text-align: left; padding-left: .8rem; background: #f0faf4; color: var(--verde); }
+        .te-cell-hl  { background: var(--verde-bg) !important; color: var(--verde) !important; border-color: var(--verde-cl) !important; transition: all .3s; }
+        .te-cell-ani { animation: cellFlash .5s ease 3; }
+        @keyframes cellFlash { 0%,100% { background: var(--verde-bg); } 50% { background: var(--verde-cl); color: #fff; } }
+
+        /* Panel de pasos del walkthrough */
+        .paso-panel { flex: 1; min-width: 240px; display: flex; flex-direction: column; gap: .9rem; }
+        .paso-btn { border: none; border-radius: 14px; padding: .9rem 1.2rem; font-family: var(--font-b); font-size: 1rem; font-weight: 800; cursor: pointer; text-align: left; display: flex; flex-direction: column; gap: .2rem; transition: all .2s; box-shadow: 0 3px 0 rgba(0,0,0,.12); user-select: none; }
+        .paso-btn:hover   { transform: translateY(-1px); box-shadow: 0 5px 0 rgba(0,0,0,.12); }
+        .paso-btn:active  { transform: translateY(3px); box-shadow: none; }
+        .paso-btn.paso-s  { background: var(--verde-bg);  border: 3px solid var(--verde-cl); color: var(--verde); }
+        .paso-btn.paso-p  { background: var(--azul-bg);   border: 3px solid var(--azul);     color: var(--azul); }
+        .paso-btn.paso-mi { background: var(--naranja-bg); border: 3px solid var(--naranja);  color: #b57a0a; }
+        .paso-btn.paso-mx { background: var(--morado-bg); border: 3px solid var(--morado);   color: var(--morado); }
+        .paso-btn.activo  { filter: brightness(1.05); box-shadow: 0 0 0 4px rgba(0,0,0,.08), 0 5px 0 rgba(0,0,0,.12); }
+        .paso-formula { font-family: 'Courier New', monospace; font-size: .95rem; background: rgba(0,0,0,.06); padding: .25rem .6rem; border-radius: 6px; display: inline-block; }
+        .paso-result  { font-family: var(--font-t); font-size: 1.3rem; }
+
+        /* =====================================================
+           5. SIMULADOR DE FUNCIONES
+        ===================================================== */
+        #simulador { background: var(--blanco); }
+
+        .sim-layout { display: flex; gap: 1.5rem; max-width: 960px; width: 100%; flex-wrap: wrap; align-items: flex-start; }
+        .sim-sheet-wrap { flex: 1; min-width: 280px; background: #fff; border-radius: 18px; overflow: hidden; box-shadow: var(--sombra-xl); border: 3px solid #c8e6f9; }
+        .sim-bar  { background: #217346; color: #fff; padding: .5rem 1rem; font-weight: 700; font-size: .88rem; display: flex; gap: .5rem; align-items: center; }
+        .sim-fx   { background: #f5f5f5; border-bottom: 1.5px solid #ddd; padding: .4rem .8rem; display: flex; align-items: center; gap: .6rem; font-size: .88rem; }
+        .sim-ref-box { background: #fff; border: 1.5px solid #ccc; border-radius: 4px; padding: .2rem .6rem; font-weight: 800; color: #217346; min-width: 60px; text-align: center; }
+        .sim-fx-val  { flex: 1; font-family: 'Courier New', monospace; font-size: .9rem; color: #555; }
+        .sim-tbl { width: 100%; border-collapse: collapse; }
+        .sim-tbl th { background: #1D7A45; color: #fff; padding: .45rem .6rem; border: 1px solid #1a6b36; text-align: center; font-size: .85rem; }
+        .sim-tbl td { border: 1.5px solid #e0e0e0; padding: .35rem .5rem; text-align: center; font-weight: 700; font-size: .92rem; vertical-align: middle; }
+        .sim-tbl .rn { background: #e8e8e8; color: #888; font-size: .8rem; width: 32px; }
+        .sim-tbl .nm { text-align: left; padding-left: .6rem; background: #f9fafb; color: #555; }
+        .sim-tbl td.hl { background: var(--verde-bg) !important; border-color: var(--verde-cl) !important; color: var(--verde) !important; animation: cellFlash .4s ease 2; }
+        .sim-tbl td.resultado { background: var(--amarillo-bg); border: 2px solid var(--amarillo); color: var(--naranja); font-family: var(--font-t); font-size: 1.15rem; }
+
+        /* Panel de controles del simulador */
+        .sim-control { flex: 0 0 280px; display: flex; flex-direction: column; gap: 1rem; }
+        .sim-fn-group { background: #fff; border-radius: 16px; padding: 1.2rem; box-shadow: var(--sombra); border: 3px solid #e0e0e0; }
+        .sim-fn-group h4 { font-family: var(--font-t); font-size: 1.1rem; color: #888; margin-bottom: .8rem; }
+        .sim-fn-btns  { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+        .sim-fn-btn   { border: none; border-radius: 12px; padding: .7rem .5rem; font-family: var(--font-t); font-size: 1rem; cursor: pointer; transition: all .2s; color: #fff; box-shadow: 0 3px 0 rgba(0,0,0,.15); user-select: none; display: flex; align-items: center; justify-content: center; gap: .3rem; }
+        .sim-fn-btn:hover  { transform: translateY(-1px); }
+        .sim-fn-btn:active { transform: translateY(3px); box-shadow: none; }
+        .sfb-s  { background: var(--verde-cl); }
+        .sfb-p  { background: var(--azul); }
+        .sfb-mi { background: var(--naranja); }
+        .sfb-mx { background: var(--morado); }
+        .sim-result-box { background: var(--gris-cl); border-radius: 14px; padding: 1rem 1.2rem; border: 3px solid #e0e0e0; transition: all .3s; }
+        .sim-result-box.lit-s  { border-color: var(--verde-cl); background: var(--verde-bg); }
+        .sim-result-box.lit-p  { border-color: var(--azul);      background: var(--azul-bg); }
+        .sim-result-box.lit-mi { border-color: var(--naranja);   background: var(--naranja-bg); }
+        .sim-result-box.lit-mx { border-color: var(--morado);    background: var(--morado-bg); }
+        .srb-formula { font-family: 'Courier New', monospace; font-size: 1rem; font-weight: 700; color: #555; }
+        .srb-result  { font-family: var(--font-t); font-size: 2.2rem; margin-top: .3rem; }
+        .srb-note    { font-size: .85rem; color: #888; margin-top: .2rem; }
+        .sim-range-inp { border: 2px solid #ddd; border-radius: 8px; padding: .5rem .9rem; font-family: 'Courier New', monospace; font-size: 1rem; font-weight: 700; outline: none; width: 100%; transition: border-color .2s; }
+        .sim-range-inp:focus { border-color: var(--verde-cl); }
+
+        /* =====================================================
+           6. QUIZ
+        ===================================================== */
+        #quiz { background: var(--amarillo-bg); }
+        .quiz-marcador { font-family: var(--font-t); font-size: 1.4rem; color: var(--naranja); margin-bottom: .8rem; }
+        .quiz-card { background: #fff; border-radius: 24px; padding: 2rem; box-shadow: var(--sombra); max-width: 630px; width: 100%; }
+        .prog-wrap { background: #eee; border-radius: 50px; height: 14px; margin-bottom: 1.4rem; overflow: hidden; }
+        .prog-fill { background: linear-gradient(90deg, var(--verde-cl), var(--azul)); height: 100%; border-radius: 50px; transition: width .35s ease; }
+        .quiz-q    { font-size: 1.3rem; font-weight: 800; margin-bottom: 1.3rem; line-height: 1.5; }
+        .quiz-opts { display: flex; flex-direction: column; gap: .8rem; }
+        .opt-btn   { background: #f9f9f9; border: 3px solid #e0e0e0; padding: .9rem 1.1rem; border-radius: 16px; font-size: 1.05rem; font-weight: 700; cursor: pointer; font-family: var(--font-b); text-align: left; display: flex; align-items: center; gap: .8rem; transition: all .2s; }
+        .opt-btn .letra { background: var(--azul-cl); color: var(--azul); font-family: var(--font-t); border-radius: 50%; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .opt-btn:hover      { border-color: var(--azul); background: var(--azul-bg); }
+        .opt-btn.correcta   { border-color: var(--verde-cl); background: var(--verde-bg); color: var(--verde); }
+        .opt-btn.incorrecta { border-color: var(--rojo);     background: #fdecea; color: var(--rojo); }
+        .quiz-res  { display: none; text-align: center; }
+        .quiz-res.visible { display: block; animation: fadeUp .4s ease both; }
+        .res-emoji { font-size: 4.5rem; }
+        .res-tit   { font-family: var(--font-t); font-size: 1.9rem; margin: .8rem 0 .5rem; }
+        .res-txt   { font-size: 1.1rem; margin-bottom: 1.5rem; color: #555; }
+
+        /* =====================================================
+           7. PRÁCTICA – REGISTRO DE CALIFICACIONES
+        ===================================================== */
+        #practica { background: var(--blanco); }
+
+        .prac-tabla-wrap { background: #fff; border-radius: 20px; overflow: hidden; box-shadow: var(--sombra-xl); max-width: 920px; width: 100%; border: 3px solid #c8e6c9; overflow-x: auto; }
+        .prac-bar { background: #217346; color: #fff; padding: .5rem 1rem; font-weight: 700; font-size: .88rem; }
+        .prac-tbl { width: 100%; border-collapse: collapse; min-width: 600px; }
+        .prac-tbl th { background: #1D7A45; color: #fff; padding: .5rem .6rem; border: 1px solid #1a6b36; font-size: .82rem; text-align: center; }
+        .prac-tbl td { border: 1.5px solid #e0e0e0; padding: 0; vertical-align: middle; }
+        .prac-tbl .rn   { background: #e8e8e8; color: #888; font-weight: 700; font-size: .8rem; text-align: center; padding: .35rem; width: 32px; }
+        .prac-tbl .nombre { font-weight: 800; color: var(--verde); background: #f0faf4; padding: .45rem .7rem; text-align: left; white-space: nowrap; }
+        .prac-tbl .nota   { font-weight: 700; font-size: .95rem; text-align: center; padding: .45rem; }
+        .prac-inp { width: 100%; border: none; padding: .45rem .5rem; font-family: 'Courier New', monospace; font-size: .88rem; font-weight: 700; outline: none; background: transparent; text-align: center; min-height: 38px; }
+        .prac-inp:focus  { background: #fffde7; }
+        .prac-inp.ok     { background: var(--verde-bg) !important; color: var(--verde) !important; }
+        .prac-inp.err    { background: #fdecea !important; color: var(--rojo) !important; }
+
+        /* Logros práctica */
+        .prac-logros { display: flex; gap: .6rem; flex-wrap: wrap; justify-content: center; margin-bottom: 1rem; }
+        .logro-chip  { background: #eee; border-radius: 50px; padding: .3rem .9rem; font-weight: 700; font-size: .85rem; transition: all .3s; display: flex; align-items: center; gap: .3rem; }
+        .logro-chip.ok { background: var(--verde-cl); color: #fff; }
+
+        /* =====================================================
+           8. RETO EXTRA
+        ===================================================== */
+        #reto { background: linear-gradient(135deg, var(--morado-bg), var(--amarillo-bg)); }
+
+        .reto-tabla-wrap { background: #fff; border-radius: 20px; overflow: hidden; box-shadow: var(--sombra); max-width: 480px; width: 100%; border: 3px solid #d1a7e4; }
+        .reto-bar  { background: var(--morado); color: #fff; padding: .5rem 1rem; font-weight: 700; font-size: .88rem; }
+        .reto-tbl  { width: 100%; border-collapse: collapse; }
+        .reto-tbl th { background: var(--morado); color: #fff; padding: .5rem .6rem; border: 1px solid #6c3384; font-size: .88rem; text-align: center; }
+        .reto-tbl td { border: 1.5px solid #e0d5f0; padding: .4rem .6rem; text-align: center; vertical-align: middle; }
+        .reto-tbl .mes { font-weight: 800; color: var(--morado); background: var(--morado-bg); text-align: left; padding-left: .8rem; }
+        .reto-tbl .monto { font-weight: 900; font-size: 1rem; font-family: 'Courier New', monospace; }
+
+        /* Inputs del reto */
+        .reto-inputs { max-width: 480px; width: 100%; display: flex; flex-direction: column; gap: .8rem; margin-top: 1.2rem; }
+        .ri-card { background: #fff; border-radius: 14px; padding: .9rem 1.2rem; border: 3px solid #ddd; }
+        .ri-card h4 { font-size: .9rem; color: #888; margin-bottom: .4rem; display: flex; align-items: center; gap: .4rem; font-weight: 700; }
+        .ri-inp { width: 100%; border: 2px solid #ddd; border-radius: 8px; padding: .5rem .8rem; font-family: 'Courier New', monospace; font-size: 1rem; font-weight: 700; outline: none; transition: border-color .2s, background .2s; }
+        .ri-inp:focus { border-color: var(--morado); }
+        .ri-inp.ok  { border-color: var(--verde-cl); background: var(--verde-bg); color: var(--verde); }
+        .ri-inp.err { border-color: var(--rojo);     background: #fdecea;          color: var(--rojo); }
+        .ri-hint { font-size: .8rem; color: #aaa; margin-top: .3rem; font-family: 'Courier New', monospace; }
+
+        .reto-score { font-family: var(--font-t); font-size: 1.4rem; color: var(--morado); margin-bottom: .6rem; }
+        .reto-prog-wrap { max-width: 480px; width: 100%; background: #e0ccf0; border-radius: 50px; height: 14px; overflow: hidden; margin-bottom: 1.5rem; }
+        .reto-prog { background: linear-gradient(90deg, var(--morado), var(--azul)); height: 100%; border-radius: 50px; transition: width .4s ease; }
+
+        /* =====================================================
+           9. CIERRE + INSIGNIA
+        ===================================================== */
+        #cierre { background: linear-gradient(135deg, #d4f7e5, #fff9e6 55%, #dce8fb); justify-content: center; text-align: center; }
+        .badge-ring { width: 190px; height: 190px; border-radius: 50%; background: linear-gradient(135deg, #FFD700, #FFA500); display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem; box-shadow: 0 0 0 8px #FFE066, 0 0 0 16px rgba(255,165,0,.3), 0 12px 32px rgba(0,0,0,.2); animation: badgePulse 2.5s ease-in-out infinite; }
+        .badge-inner { width: 158px; height: 158px; border-radius: 50%; background: linear-gradient(135deg, #FFF9E6, #FFE066); display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .badge-ico   { font-size: 3rem; }
+        .badge-lbl   { font-family: var(--font-t); font-size: .8rem; color: #8B4513; line-height: 1.3; margin-top: .2rem; }
+        @keyframes badgePulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+        .cierre-titulo { font-family: var(--font-t); font-size: 3.2rem; color: var(--verde); margin-bottom: .5rem; }
+        .cierre-sub    { font-size: 1.2rem; color: #444; max-width: 580px; line-height: 1.7; font-weight: 700; margin-bottom: 1.5rem; }
+        .resumen-chips { display: flex; gap: .7rem; flex-wrap: wrap; justify-content: center; margin: 1rem 0; }
+        .chip { background: #fff; border: 2.5px solid var(--verde-cl); border-radius: 50px; padding: .45rem 1.1rem; font-weight: 700; font-size: .95rem; display: flex; align-items: center; gap: .35rem; color: var(--verde); box-shadow: 0 3px 8px rgba(46,204,113,.15); }
+
+        /* =====================================================
+           RESPONSIVE
+        ===================================================== */
+        @media (max-width: 720px) {
+            .portada-titulo  { font-size: 2.4rem; }
+            .sec-titulo      { font-size: 1.9rem; }
+            .tablas-layout   { flex-direction: column; }
+            .sim-layout      { flex-direction: column; }
+            .sim-control     { flex: unset; width: 100%; }
+            .expl-grid-wrap  { overflow-x: auto; }
+            .prac-tabla-wrap { overflow-x: auto; }
+            .tabs-bar { gap: .35rem; }
+            .tab-btn  { padding: .4rem .9rem; font-size: .82rem; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- TOAST ─────────────────────────────────────────────────── -->
+<div id="toast" class="toast">
+    <i class="fa-solid fa-star"></i>
+    <span id="toast-txt">¡Excelente!</span>
+</div>
+
+
+<!-- ================================================================
+     1. PORTADA
+================================================================ -->
+<section id="portada" class="screen active">
+
+    <div class="portada-badge">
+        <i class="fa-solid fa-table-cells-large"></i> Clase 4 de Excel
+    </div>
+
+    <h1 class="portada-titulo">Funciones y Rangos<br>en Excel</h1>
+    <p class="portada-sub">¡Aprende a trabajar como un verdadero experto usando celdas, rangos y funciones! 🏆</p>
+
+    <!-- Grilla decorativa con rangos animados -->
+    <div class="portada-grid-deco" style="grid-template-columns: 28px repeat(4, 48px); grid-template-rows: 26px repeat(4, 30px);">
+        <div class="pgd-cell"></div>
+        <div class="pgd-hdr"></div><div class="pgd-hdr"></div><div class="pgd-hdr"></div><div class="pgd-hdr"></div>
+        <div class="pgd-hdr"></div>
+        <div class="pgd-hl"></div><div class="pgd-cell"></div><div class="pgd-cell"></div><div class="pgd-cell"></div>
+        <div class="pgd-hdr"></div>
+        <div class="pgd-hl"></div><div class="pgd-cell"></div><div class="pgd-cell"></div><div class="pgd-cell"></div>
+        <div class="pgd-hdr"></div>
+        <div class="pgd-hl"></div><div class="pgd-cell"></div><div class="pgd-cell"></div><div class="pgd-cell"></div>
+        <div class="pgd-hdr"></div>
+        <div class="pgd-label">=SUMA</div><div class="pgd-cell"></div><div class="pgd-cell"></div><div class="pgd-cell"></div>
+    </div>
+
+    <div style="display:flex;gap:.7rem;flex-wrap:wrap;justify-content:center;">
+        <span style="background:#fff;border:2.5px solid var(--verde-cl);border-radius:10px;padding:.4rem .9rem;font-family:var(--font-t);font-size:.95rem;color:var(--verde);">📦 Celdas</span>
+        <span style="background:#fff;border:2.5px solid var(--azul);border-radius:10px;padding:.4rem .9rem;font-family:var(--font-t);font-size:.95rem;color:var(--azul);">🔗 Referencias</span>
+        <span style="background:#fff;border:2.5px solid var(--naranja);border-radius:10px;padding:.4rem .9rem;font-family:var(--font-t);font-size:.95rem;color:#b57a0a;">📐 Rangos</span>
+        <span style="background:#fff;border:2.5px solid var(--morado);border-radius:10px;padding:.4rem .9rem;font-family:var(--font-t);font-size:.95rem;color:var(--morado);">⚙️ Funciones</span>
+    </div>
+
+    <button class="btn btn-verde" onclick="navegar('teoria')">
+        ¡Comenzar! <i class="fa-solid fa-rocket"></i>
+    </button>
+</section>
+
+
+<!-- ================================================================
+     2. TEORÍA  (4 tabs)
+================================================================ -->
+<section id="teoria" class="screen">
+
+    <h2 class="sec-titulo">📚 Conceptos Esenciales</h2>
+    <p class="sec-desc">Antes de usar las funciones, necesitas entender cómo Excel organiza su información. ¡Explora cada tema!</p>
+
+    <div class="tabs-bar">
+        <button class="tab-btn activo" onclick="switchTab('teoria','tCelda',this)">📦 La Celda</button>
+        <button class="tab-btn" onclick="switchTab('teoria','tRef',this)">🔗 Referencias</button>
+        <button class="tab-btn" onclick="switchTab('teoria','tRango',this)">📐 Rangos</button>
+        <button class="tab-btn" onclick="switchTab('teoria','tFunciones',this)">⚙️ Funciones</button>
+    </div>
+
+    <!-- ── Tab 1: La Celda ── -->
+    <div id="tCelda" class="tab-panel activo">
+        <div class="theory-card">
+            <div class="tc-ico">📦</div>
+            <div class="tc-tit" style="color:var(--verde);">¿Qué es una Celda?</div>
+            <p class="tc-txt">
+                Una <strong>celda</strong> es cada uno de los <strong>cuadritos</strong> de la hoja de Excel.
+                Cada celda tiene un nombre único formado por una <strong style="color:var(--azul);">letra (columna)</strong> y un <strong style="color:var(--naranja);">número (fila)</strong>.
+            </p>
+
+            <!-- Diagrama de celda con coordinadas -->
+            <div class="celda-diagram">
+                <div class="cd-grid">
+                    <div class="cd-hdr"></div>
+                    <div class="cd-hdr" style="color:#a8e6cf;">A</div>
+                    <div class="cd-hdr" style="color:#fff;">B</div>
+                    <div class="cd-hdr" style="color:#fff;">C</div>
+                    <div class="cd-hdr" style="color:#ffd082;">1</div>
+                    <div class="cd-cell hl">B1</div>
+                    <div class="cd-cell"></div>
+                    <div class="cd-cell"></div>
+                    <div class="cd-hdr" style="color:#fff;">2</div>
+                    <div class="cd-cell"></div>
+                    <div class="cd-cell"></div>
+                    <div class="cd-cell"></div>
+                    <div class="cd-hdr" style="color:#fff;">3</div>
+                    <div class="cd-cell"></div>
+                    <div class="cd-cell"></div>
+                    <div class="cd-cell"></div>
+                </div>
+                <div class="cd-legend">
+                    <div class="cd-leg-row">
+                        <div class="cd-leg-color" style="background:var(--azul);"></div>
+                        <span>Letra = <strong>Columna</strong></span>
+                    </div>
+                    <div class="cd-leg-row">
+                        <div class="cd-leg-color" style="background:var(--naranja);"></div>
+                        <span>Número = <strong>Fila</strong></span>
+                    </div>
+                    <div class="cd-leg-row">
+                        <div class="cd-leg-color" style="background:var(--verde-cl);border:2px solid var(--verde);"></div>
+                        <span>Junto = <strong>Celda B1</strong></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ejemplos de celdas -->
+            <div class="celda-chips">
+                <div class="celda-chip">A1</div>
+                <div class="celda-chip">B3</div>
+                <div class="celda-chip">C5</div>
+                <div class="celda-chip">D2</div>
+                <div class="celda-chip">E4</div>
+            </div>
+
+            <div class="mision-box">
+                <h4>🎯 Mini Misión</h4>
+                <p>Si estoy en la columna C y la fila 4, ¿cómo se llama mi celda?</p>
+                <div class="spot" onclick="toast('¡Correcto! Columna C + Fila 4 = Celda C4. ¡Eres un experto! 🌟')">
+                    📦 ¡Es la celda C4!
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Tab 2: Referencias ── -->
+    <div id="tRef" class="tab-panel">
+        <div class="theory-card">
+            <div class="tc-ico">🔗</div>
+            <div class="tc-tit" style="color:var(--azul);">Referencias de Celdas</div>
+            <p class="tc-txt">
+                Una <strong>referencia de celda</strong> es cuando le <em>decimos a Excel</em>
+                qué celda usar. En vez de escribir el número directamente, usamos el nombre
+                de la celda. ¡Si el dato cambia, la fórmula se actualiza automáticamente!
+            </p>
+
+            <!-- Comparación sin referencia vs con referencia -->
+            <div style="display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;margin-bottom:1rem;">
+                <div style="background:#fff;border:3px solid #e0e0e0;border-radius:14px;padding:1rem;text-align:center;min-width:180px;">
+                    <div style="font-size:.85rem;font-weight:800;color:#888;margin-bottom:.5rem;">Sin referencia</div>
+                    <div style="font-family:'Courier New',monospace;font-size:1.1rem;font-weight:900;background:var(--gris-cl);padding:.4rem .8rem;border-radius:7px;">=5+8</div>
+                    <div style="font-size:.82rem;color:#888;margin-top:.5rem;">Escrito a mano</div>
+                </div>
+                <div style="display:flex;align-items:center;font-size:1.8rem;color:#ccc;">→</div>
+                <div style="background:var(--azul-bg);border:3px solid var(--azul);border-radius:14px;padding:1rem;text-align:center;min-width:180px;">
+                    <div style="font-size:.85rem;font-weight:800;color:var(--azul);margin-bottom:.5rem;">Con referencia</div>
+                    <div style="font-family:'Courier New',monospace;font-size:1.1rem;font-weight:900;background:#fff;padding:.4rem .8rem;border-radius:7px;color:var(--azul);">=A1+B1</div>
+                    <div style="font-size:.82rem;color:var(--azul);margin-top:.5rem;">Excel lee las celdas</div>
+                </div>
+            </div>
+
+            <div class="celda-chips">
+                <div class="celda-chip col">=A1</div>
+                <div class="celda-chip col">=B2</div>
+                <div class="celda-chip col">=C5</div>
+                <div class="celda-chip col">=A1+B1</div>
+                <div class="celda-chip col">=C3*D3</div>
+            </div>
+
+            <div class="mision-box">
+                <h4>🎯 Mini Misión</h4>
+                <p>Si A1 contiene 10 y B1 contiene 5, ¿qué da =A1+B1?</p>
+                <div class="spot" onclick="toast('¡Exacto! A1(10) + B1(5) = 15. Excel lee las celdas automáticamente. 🔗')">
+                    🔗 La fórmula da 15
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Tab 3: Rangos ── -->
+    <div id="tRango" class="tab-panel">
+        <div class="theory-card">
+            <div class="tc-ico">📐</div>
+            <div class="tc-tit" style="color:var(--naranja);">¿Qué es un Rango?</div>
+            <p class="tc-txt">
+                Un <strong>rango</strong> es un <strong>grupo de celdas juntas</strong>.
+                Se escribe con <strong>dos puntos (:)</strong> entre la primera y la última celda.
+                <em>A1:A5</em> significa "desde A1 hasta A5".
+            </p>
+
+            <!-- Demos visuales de rangos con animación -->
+            <div style="display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;margin-bottom:1rem;" id="rango-demos">
+                <!-- Se llenará por JS -->
+            </div>
+
+            <!-- Ejemplos de rangos como chips -->
+            <div class="celda-chips" style="margin-bottom:1rem;">
+                <div class="celda-chip row">A1:A5</div>
+                <div class="celda-chip row">B2:B8</div>
+                <div class="celda-chip row">C1:D4</div>
+                <div class="celda-chip row">A2:C6</div>
+            </div>
+
+            <div style="background:var(--azul-bg);border:2px solid var(--azul-cl);border-radius:12px;padding:.8rem 1.2rem;text-align:left;max-width:500px;width:100%;margin-bottom:1rem;">
+                <p style="font-weight:800;color:var(--azul);margin-bottom:.4rem;">📐 Cómo leer un rango:</p>
+                <p style="font-size:.95rem;"><strong>A1:A5</strong> = Columna A, desde la fila 1 hasta la fila 5</p>
+                <p style="font-size:.95rem;"><strong>B2:D2</strong> = Fila 2, desde la columna B hasta la D</p>
+                <p style="font-size:.95rem;"><strong>B2:D5</strong> = Rectángulo de B2 a D5</p>
+            </div>
+
+            <div class="mision-box">
+                <h4>🎯 Mini Misión</h4>
+                <p>¿Cuántas celdas tiene el rango A1:A5?</p>
+                <div class="spot" onclick="toast('¡Perfecto! A1, A2, A3, A4, A5 = 5 celdas. ¡Gran observación! 📐')">
+                    📐 Tiene 5 celdas
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Tab 4: Funciones con Rangos ── -->
+    <div id="tFunciones" class="tab-panel">
+        <div class="theory-card">
+            <div class="tc-ico">⚙️</div>
+            <div class="tc-tit" style="color:var(--morado);">Funciones con Rangos</div>
+            <p class="tc-txt">
+                Las funciones de Excel pueden trabajar con <strong>rangos completos</strong> en vez de
+                escribir cada número. ¡Mucho más rápido y fácil! Basta con decirle
+                <em>"desde aquí hasta aquí"</em>.
+            </p>
+
+            <div class="fn-range-card" style="border-color:var(--verde-cl);background:var(--verde-bg);">
+                <div class="fnc-icon ico-s" style="width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--font-t);font-size:1.1rem;color:#fff;background:var(--verde-cl);flex-shrink:0;">Σ</div>
+                <div><div style="font-family:var(--font-t);font-size:1.05rem;color:var(--verde);">SUMA</div>
+                <span class="fr-code" style="color:var(--verde);">=SUMA(B2:B5)</span></div>
+                <div class="fr-arrow">→</div>
+                <div class="fr-result" style="color:var(--verde);">340</div>
+            </div>
+            <div class="fn-range-card" style="border-color:var(--azul);background:var(--azul-bg);">
+                <div style="width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--font-t);font-size:1rem;color:#fff;background:var(--azul);flex-shrink:0;">x̄</div>
+                <div><div style="font-family:var(--font-t);font-size:1.05rem;color:var(--azul);">PROMEDIO</div>
+                <span class="fr-code" style="color:var(--azul);">=PROMEDIO(B2:B5)</span></div>
+                <div class="fr-arrow">→</div>
+                <div class="fr-result" style="color:var(--azul);">85</div>
+            </div>
+            <div class="fn-range-card" style="border-color:var(--naranja);background:var(--naranja-bg);">
+                <div style="width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--font-t);font-size:1.1rem;color:#fff;background:var(--naranja);flex-shrink:0;">↓</div>
+                <div><div style="font-family:var(--font-t);font-size:1.05rem;color:#b57a0a;">MIN</div>
+                <span class="fr-code" style="color:#b57a0a;">=MIN(B2:B5)</span></div>
+                <div class="fr-arrow">→</div>
+                <div class="fr-result" style="color:#b57a0a;">70</div>
+            </div>
+            <div class="fn-range-card" style="border-color:var(--morado);background:var(--morado-bg);">
+                <div style="width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--font-t);font-size:1.1rem;color:#fff;background:var(--morado);flex-shrink:0;">↑</div>
+                <div><div style="font-family:var(--font-t);font-size:1.05rem;color:var(--morado);">MAX</div>
+                <span class="fr-code" style="color:var(--morado);">=MAX(B2:B5)</span></div>
+                <div class="fr-arrow">→</div>
+                <div class="fr-result" style="color:var(--morado);">100</div>
+            </div>
+
+            <div class="mision-box">
+                <h4>🎯 Mini Misión</h4>
+                <p>¿Cuál función usarías para sumar B1 hasta B10?</p>
+                <div class="spot" onclick="toast('¡Correcto! =SUMA(B1:B10) suma todo el rango de una vez. ¡Genial! ⚙️')">
+                    ⚙️ =SUMA(B1:B10)
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div style="margin-top:1.5rem;">
+        <button class="btn" onclick="navegar('exploracion')">
+            ¡Explorar Rangos! <i class="fa-solid fa-arrow-right"></i>
+        </button>
+    </div>
+</section>
+
+
+<!-- ================================================================
+     3. EXPLORACIÓN INTERACTIVA – SELECCIÓN DE RANGOS
+================================================================ -->
+<section id="exploracion" class="screen">
+
+    <h2 class="sec-titulo">🎮 Selecciona el Rango</h2>
+    <p class="sec-desc">Haz clic en la primera celda del rango, luego en la última. ¡Excel los resaltará en verde!</p>
+
+    <!-- Indicador de desafíos -->
+    <div class="fase-dots" id="expl-dots"></div>
+    <div class="reto-chip" id="expl-reto-chip">A1:A4</div>
+    <p class="reto-desc" id="expl-reto-desc">Selecciona las 4 celdas de la columna A, desde la fila 1 hasta la fila 4.</p>
+
+    <!-- Grid de Excel simulada -->
+    <div class="expl-grid-wrap">
+        <div class="expl-grid-bar">
+            <span class="egd" style="background:#FF5F56"></span>
+            <span class="egd" style="background:#FFBD2E"></span>
+            <span class="egd" style="background:#27C93F"></span>
+            <span style="margin-left:.4rem;">📊 RangosPractica.xlsx</span>
+        </div>
+        <div class="expl-grid-fx">
+            <div class="efx-ref" id="expl-ref">—</div>
+            <span style="color:#aaa;">ƒx</span>
+            <div class="efx-val" id="expl-fx">Haz clic en una celda para empezar...</div>
+        </div>
+        <div style="overflow-x:auto;padding:0;">
+            <div id="expl-sheet"></div>
+        </div>
+    </div>
+
+    <!-- Feedback del rango -->
+    <div class="rango-feedback neutral" id="expl-feedback">
+        👆 Haz clic en la <strong>primera celda</strong> del rango para comenzar.
+    </div>
+
+    <div style="display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center;margin-top:1rem;">
+        <button class="btn btn-sm" style="background:#aaa;box-shadow:0 4px 0 #888;" onclick="limpiarSeleccion()">
+            <i class="fa-solid fa-rotate-left"></i> Borrar selección
+        </button>
+        <button class="btn btn-amarillo" onclick="navegar('tablas')">
+            Ver Tablas Reales <i class="fa-solid fa-arrow-right"></i>
+        </button>
+    </div>
+</section>
+
+
+<!-- ================================================================
+     4. TABLAS REALES – WALKTHROUGH PASO A PASO
+================================================================ -->
+<section id="tablas" class="screen">
+
+    <h2 class="sec-titulo">📊 Aprendemos con Tablas Reales</h2>
+    <p class="sec-desc">Esta tabla tiene las notas de 4 alumnos. ¡Presiona cada función para ver cómo Excel selecciona el rango y calcula el resultado!</p>
+
+    <div class="tablas-layout">
+
+        <!-- Tabla de Excel simulada -->
+        <div class="tabla-excel-wrap">
+            <div class="te-bar">📊 NotasAlumnos.xlsx</div>
+            <table class="te-tbl" id="te-tbl">
+                <thead>
+                    <tr>
+                        <th style="width:32px;"></th>
+                        <th>A</th>
+                        <th>B</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="rn">1</td>
+                        <td style="background:#1D7A45;color:#fff;font-weight:800;text-align:center;">Nombre</td>
+                        <td style="background:#1D7A45;color:#fff;font-weight:800;text-align:center;">Nota</td>
+                    </tr>
+                    <tr>
+                        <td class="rn">2</td>
+                        <td class="name-cell">Ana</td>
+                        <td class="nota" id="te-B2">80</td>
+                    </tr>
+                    <tr>
+                        <td class="rn">3</td>
+                        <td class="name-cell">Luis</td>
+                        <td class="nota" id="te-B3">90</td>
+                    </tr>
+                    <tr>
+                        <td class="rn">4</td>
+                        <td class="name-cell">Pedro</td>
+                        <td class="nota" id="te-B4">70</td>
+                    </tr>
+                    <tr>
+                        <td class="rn">5</td>
+                        <td class="name-cell">María</td>
+                        <td class="nota" id="te-B5">100</td>
+                    </tr>
+                    <tr style="background:#f9fafb;">
+                        <td class="rn">6</td>
+                        <td style="text-align:center;color:#888;font-size:.85rem;padding:.35rem;">Resultado →</td>
+                        <td class="nota" id="te-resultado" style="background:var(--amarillo-bg);color:var(--naranja);font-family:var(--font-t);font-size:1.2rem;">—</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Panel de pasos -->
+        <div class="paso-panel">
+            <p style="font-family:var(--font-t);font-size:1rem;color:#888;">Presiona una función:</p>
+
+            <button class="paso-btn paso-s" onclick="activarPasoTabla('suma', this)">
+                <span style="font-family:var(--font-t);font-size:1.1rem;">Σ Ver SUMA</span>
+                <span class="paso-formula">=SUMA(B2:B5)</span>
+                <span class="paso-result" style="color:var(--verde);" id="paso-r-suma">= ?</span>
+            </button>
+
+            <button class="paso-btn paso-p" onclick="activarPasoTabla('promedio', this)">
+                <span style="font-family:var(--font-t);font-size:1.1rem;">x̄ Ver PROMEDIO</span>
+                <span class="paso-formula">=PROMEDIO(B2:B5)</span>
+                <span class="paso-result" style="color:var(--azul);" id="paso-r-prom">= ?</span>
+            </button>
+
+            <button class="paso-btn paso-mi" onclick="activarPasoTabla('min', this)">
+                <span style="font-family:var(--font-t);font-size:1.1rem;">↓ Ver MIN</span>
+                <span class="paso-formula">=MIN(B2:B5)</span>
+                <span class="paso-result" style="color:#b57a0a;" id="paso-r-min">= ?</span>
+            </button>
+
+            <button class="paso-btn paso-mx" onclick="activarPasoTabla('max', this)">
+                <span style="font-family:var(--font-t);font-size:1.1rem;">↑ Ver MAX</span>
+                <span class="paso-formula">=MAX(B2:B5)</span>
+                <span class="paso-result" style="color:var(--morado);" id="paso-r-max">= ?</span>
+            </button>
+        </div>
+    </div>
+
+    <div style="margin-top:1.5rem;">
+        <button class="btn" onclick="navegar('simulador')">
+            Al Simulador <i class="fa-solid fa-arrow-right"></i>
+        </button>
+    </div>
+</section>
+
+
+<!-- ================================================================
+     5. SIMULADOR DE FUNCIONES
+================================================================ -->
+<section id="simulador" class="screen">
+
+    <h2 class="sec-titulo">🔬 Simulador de Funciones</h2>
+    <p class="sec-desc">Selecciona un rango y aplica una función. ¡El simulador calculará el resultado usando los datos de la tabla!</p>
+
+    <div class="sim-layout">
+
+        <!-- Hoja de Excel simulada -->
+        <div class="sim-sheet-wrap">
+            <div class="sim-bar">
+                <span class="egd" style="background:#FF5F56"></span>
+                <span class="egd" style="background:#FFBD2E"></span>
+                <span class="egd" style="background:#27C93F"></span>
+                <span style="margin-left:.4rem;">📊 Simulador.xlsx</span>
+            </div>
+            <div class="sim-fx">
+                <div class="sim-ref-box" id="sim-ref">—</div>
+                <span style="color:#aaa;">ƒx</span>
+                <div class="sim-fx-val" id="sim-fx-val">Elige un rango y función...</div>
+            </div>
+            <table class="sim-tbl" id="sim-tbl">
+                <thead>
+                    <tr>
+                        <th style="width:32px;"></th>
+                        <th>A</th><th>B</th><th>C</th><th>D</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="rn">1</td>
+                        <td style="background:#1D7A45;color:#fff;font-weight:800;text-align:center;">Alumno</td>
+                        <td style="background:#1D7A45;color:#fff;font-weight:800;text-align:center;">Parc.1</td>
+                        <td style="background:#1D7A45;color:#fff;font-weight:800;text-align:center;">Parc.2</td>
+                        <td style="background:#1D7A45;color:#fff;font-weight:800;text-align:center;">Parc.3</td>
+                    </tr>
+                    <tr>
+                        <td class="rn">2</td>
+                        <td class="nm">Ana</td>
+                        <td id="sim-B2" data-val="80">80</td><td id="sim-C2" data-val="90">90</td><td id="sim-D2" data-val="85">85</td>
+                    </tr>
+                    <tr>
+                        <td class="rn">3</td>
+                        <td class="nm">Luis</td>
+                        <td id="sim-B3" data-val="75">75</td><td id="sim-C3" data-val="80">80</td><td id="sim-D3" data-val="95">95</td>
+                    </tr>
+                    <tr>
+                        <td class="rn">4</td>
+                        <td class="nm">Pedro</td>
+                        <td id="sim-B4" data-val="100">100</td><td id="sim-C4" data-val="90">90</td><td id="sim-D4" data-val="95">95</td>
+                    </tr>
+                    <tr style="background:#f9fafb;border-top:2px solid #ccc;">
+                        <td class="rn" style="background:#e8f5e9;color:var(--verde);">fx</td>
+                        <td colspan="4" id="sim-result-row" class="resultado" style="display:none;font-family:var(--font-t);font-size:1.2rem;padding:.5rem;color:var(--naranja);">Resultado</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Panel de control -->
+        <div class="sim-control">
+            <div class="sim-fn-group">
+                <h4>1️⃣ Elige el rango</h4>
+                <input type="text" class="sim-range-inp" id="sim-range-inp" placeholder="Ej: B2:D4" value="B2:D4"
+                       oninput="simLimpiarResult()">
+                <div style="display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.6rem;">
+                    <button class="btn-sm btn btn-verde" style="font-size:.82rem;padding:.35rem .8rem;" onclick="setSimRange('B2:B4')">B2:B4</button>
+                    <button class="btn-sm btn btn-verde" style="font-size:.82rem;padding:.35rem .8rem;" onclick="setSimRange('B2:D2')">B2:D2</button>
+                    <button class="btn-sm btn btn-verde" style="font-size:.82rem;padding:.35rem .8rem;" onclick="setSimRange('B2:D4')">B2:D4</button>
+                    <button class="btn-sm btn btn-verde" style="font-size:.82rem;padding:.35rem .8rem;" onclick="setSimRange('C2:C4')">C2:C4</button>
+                </div>
+            </div>
+
+            <div class="sim-fn-group">
+                <h4>2️⃣ Aplica la función</h4>
+                <div class="sim-fn-btns">
+                    <button class="sim-fn-btn sfb-s"  onclick="aplicarSimFn('SUMA')">Σ SUMA</button>
+                    <button class="sim-fn-btn sfb-p"  onclick="aplicarSimFn('PROMEDIO')">x̄ PROM.</button>
+                    <button class="sim-fn-btn sfb-mi" onclick="aplicarSimFn('MIN')">↓ MIN</button>
+                    <button class="sim-fn-btn sfb-mx" onclick="aplicarSimFn('MAX')">↑ MAX</button>
+                </div>
+            </div>
+
+            <div class="sim-result-box" id="sim-res-box">
+                <div style="font-family:var(--font-t);font-size:.95rem;color:#aaa;">Resultado:</div>
+                <div class="srb-formula" id="srb-formula">—</div>
+                <div class="srb-result" id="srb-result" style="color:#ccc;">—</div>
+                <div class="srb-note" id="srb-note"></div>
+            </div>
+        </div>
+    </div>
+
+    <div style="margin-top:1.5rem;">
+        <button class="btn btn-amarillo" onclick="navegar('quiz')">
+            ¡Al Quiz! <i class="fa-solid fa-gamepad"></i>
+        </button>
+    </div>
+</section>
+
+
+<!-- ================================================================
+     6. QUIZ
+================================================================ -->
+<section id="quiz" class="screen">
+
+    <h2 class="sec-titulo">🌟 El Juego de Preguntas</h2>
+    <div class="quiz-marcador">
+        <i class="fa-solid fa-star" style="color:var(--amarillo)"></i>
+        Puntos: <span id="quiz-pts">0</span>
+        &nbsp;|&nbsp; Pregunta <span id="quiz-num">1</span> de 10
+    </div>
+
+    <div class="quiz-card">
+        <div class="prog-wrap">
+            <div class="prog-fill" id="quiz-prog" style="width:0%"></div>
+        </div>
+        <div id="quiz-area">
+            <p class="quiz-q" id="quiz-qtxt">Pregunta</p>
+            <div class="quiz-opts" id="quiz-opts-cont"></div>
+        </div>
+        <div class="quiz-res" id="quiz-res">
+            <div class="res-emoji" id="res-emoji">🌟</div>
+            <div class="res-tit"   id="res-tit">¡Increíble!</div>
+            <div class="res-txt"   id="res-txt">Resultado</div>
+            <button class="btn btn-verde" onclick="iniciarQuiz()"><i class="fa-solid fa-rotate-left"></i> Intentar Otra Vez</button>
+            <button class="btn btn-amarillo" onclick="navegar('practica')">¡A la Práctica! <i class="fa-solid fa-arrow-right"></i></button>
+        </div>
+    </div>
+</section>
+
+
+<!-- ================================================================
+     7. PRÁCTICA – REGISTRO DE CALIFICACIONES
+================================================================ -->
+<section id="practica" class="screen">
+
+    <h2 class="sec-titulo">✏️ Registro de Calificaciones</h2>
+    <p class="sec-desc">Completa las fórmulas con el rango correcto para calcular SUMA, PROMEDIO, MIN y MAX de cada alumno.</p>
+
+    <div class="prac-logros" id="prac-logros">
+        <div class="logro-chip" id="lg-ps">Σ SUMA de Ana</div>
+        <div class="logro-chip" id="lg-pp">x̄ PROM. de Ana</div>
+        <div class="logro-chip" id="lg-pmi">↓ MIN general</div>
+        <div class="logro-chip" id="lg-pmx">↑ MAX general</div>
+    </div>
+
+    <!-- Tabla de calificaciones -->
+    <div class="prac-tabla-wrap">
+        <div class="prac-bar">📊 RegistroCalificaciones.xlsx</div>
+        <table class="prac-tbl">
+            <thead>
+                <tr>
+                    <th></th>
+                    <th>A – Alumno</th>
+                    <th>B – Parcial 1</th>
+                    <th>C – Parcial 2</th>
+                    <th>D – Parcial 3</th>
+                    <th style="background:#155d2f;">E – SUMA</th>
+                    <th style="background:#155d2f;">F – PROM.</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="rn">2</td>
+                    <td class="nombre">Ana García</td>
+                    <td class="nota">80</td><td class="nota">90</td><td class="nota">85</td>
+                    <td><input type="text" class="prac-inp" id="pi-suma" placeholder="=SUMA(B2:D2)" spellcheck="false" onkeydown="if(event.key==='Enter')checkPrac('suma')"></td>
+                    <td><input type="text" class="prac-inp" id="pi-prom" placeholder="=PROMEDIO(B2:D2)" spellcheck="false" onkeydown="if(event.key==='Enter')checkPrac('prom')"></td>
+                </tr>
+                <tr>
+                    <td class="rn">3</td>
+                    <td class="nombre">Luis López</td>
+                    <td class="nota">75</td><td class="nota">80</td><td class="nota">95</td>
+                    <td colspan="2" style="text-align:center;color:#aaa;font-size:.85rem;padding:.4rem;">(Completa primero la fila de Ana)</td>
+                </tr>
+                <tr>
+                    <td class="rn">4</td>
+                    <td class="nombre">Pedro Ruiz</td>
+                    <td class="nota">100</td><td class="nota">90</td><td class="nota">95</td>
+                    <td colspan="2" style="text-align:center;color:#aaa;font-size:.85rem;padding:.4rem;">(Completa primero la fila de Ana)</td>
+                </tr>
+            </tbody>
+            <tfoot>
+                <tr style="background:#f0faf4;">
+                    <td class="rn" style="background:#e8f5e9;color:var(--verde);">fx</td>
+                    <td colspan="4" style="text-align:right;font-weight:800;padding:.5rem;color:var(--verde);">Toda la clase →</td>
+                    <td><input type="text" class="prac-inp" id="pi-min" placeholder="=MIN(B2:D4)" spellcheck="false" onkeydown="if(event.key==='Enter')checkPrac('min')"></td>
+                    <td><input type="text" class="prac-inp" id="pi-max" placeholder="=MAX(B2:D4)" spellcheck="false" onkeydown="if(event.key==='Enter')checkPrac('max')"></td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+
+    <div style="display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center;margin-top:1rem;">
+        <button class="btn btn-verde btn-sm" onclick="checkAllPrac()">✓ Verificar Fórmulas</button>
+        <button class="btn btn-sm" style="background:#aaa;box-shadow:0 4px 0 #888;" onclick="reiniciarPrac()">
+            <i class="fa-solid fa-rotate-left"></i> Limpiar
+        </button>
+    </div>
+
+    <button class="btn btn-verde" id="btn-prac-next" style="display:none;margin-top:1rem;" onclick="navegar('reto')">
+        ¡Al Reto Extra! <i class="fa-solid fa-bolt"></i>
+    </button>
+</section>
+
+
+<!-- ================================================================
+     8. RETO EXTRA – VENTAS DE LA TIENDA
+================================================================ -->
+<section id="reto" class="screen">
+
+    <h2 class="sec-titulo">⚡ Reto Extra: Ventas de la Tienda</h2>
+    <p class="sec-desc">Escribe las fórmulas correctas usando <strong>rangos</strong> (B2:B6). ¡No uses números directamente!</p>
+
+    <div class="reto-score">
+        <i class="fa-solid fa-bolt" style="color:var(--morado)"></i>
+        Correctas: <span id="reto-ok">0</span> / 4
+    </div>
+    <div class="reto-prog-wrap">
+        <div class="reto-prog" id="reto-prog" style="width:0%"></div>
+    </div>
+
+    <!-- Tabla de ventas -->
+    <div class="reto-tabla-wrap">
+        <div class="reto-bar">🛒 VentasTienda.xlsx</div>
+        <table class="reto-tbl">
+            <thead>
+                <tr><th></th><th>A – Mes</th><th>B – Ventas (Q)</th></tr>
+            </thead>
+            <tbody>
+                <tr><td class="rn">2</td><td class="mes">Enero</td><td class="monto">1,200</td></tr>
+                <tr><td class="rn">3</td><td class="mes">Febrero</td><td class="monto">1,800</td></tr>
+                <tr><td class="rn">4</td><td class="mes">Marzo</td><td class="monto">1,500</td></tr>
+                <tr><td class="rn">5</td><td class="mes">Abril</td><td class="monto">2,100</td></tr>
+                <tr><td class="rn">6</td><td class="mes">Mayo</td><td class="monto">1,650</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Tarjetas de fórmulas -->
+    <div class="reto-inputs">
+        <div class="ri-card" style="border-color:var(--verde-cl);">
+            <h4><span style="background:var(--verde-cl);color:#fff;border-radius:6px;padding:.1rem .5rem;font-family:var(--font-t);">Σ</span> Total de ventas de los 5 meses</h4>
+            <input type="text" class="ri-inp" id="ri-suma" placeholder="=SUMA(B2:B6)" spellcheck="false"
+                   onkeydown="if(event.key==='Enter')checkReto('suma',8250)">
+            <div class="ri-hint">Pista: usa el rango B2:B6</div>
+        </div>
+        <div class="ri-card" style="border-color:var(--azul);">
+            <h4><span style="background:var(--azul);color:#fff;border-radius:6px;padding:.1rem .5rem;font-family:var(--font-t);">x̄</span> Promedio de ventas mensuales</h4>
+            <input type="text" class="ri-inp" id="ri-prom" placeholder="=PROMEDIO(B2:B6)" spellcheck="false"
+                   onkeydown="if(event.key==='Enter')checkReto('prom',1650)">
+            <div class="ri-hint">Pista: usa el rango B2:B6</div>
+        </div>
+        <div class="ri-card" style="border-color:var(--morado);">
+            <h4><span style="background:var(--morado);color:#fff;border-radius:6px;padding:.1rem .5rem;font-family:var(--font-t);">↑</span> Mes con más ventas</h4>
+            <input type="text" class="ri-inp" id="ri-max" placeholder="=MAX(B2:B6)" spellcheck="false"
+                   onkeydown="if(event.key==='Enter')checkReto('max',2100)">
+            <div class="ri-hint">Pista: usa el rango B2:B6</div>
+        </div>
+        <div class="ri-card" style="border-color:var(--naranja);">
+            <h4><span style="background:var(--naranja);color:#fff;border-radius:6px;padding:.1rem .5rem;font-family:var(--font-t);">↓</span> Mes con menos ventas</h4>
+            <input type="text" class="ri-inp" id="ri-min" placeholder="=MIN(B2:B6)" spellcheck="false"
+                   onkeydown="if(event.key==='Enter')checkReto('min',1200)">
+            <div class="ri-hint">Pista: usa el rango B2:B6</div>
+        </div>
+    </div>
+
+    <div style="display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center;margin-top:1.2rem;">
+        <button class="btn btn-morado" onclick="verificarReto()">✓ Verificar Todo</button>
+        <button class="btn btn-sm" style="background:#aaa;box-shadow:0 4px 0 #888;" onclick="reiniciarReto()">
+            <i class="fa-solid fa-rotate-left"></i> Limpiar
+        </button>
+    </div>
+    <button class="btn btn-verde" id="btn-reto-next" style="display:none;margin-top:1rem;" onclick="navegar('cierre')">
+        ¡Ver mi Insignia! <i class="fa-solid fa-trophy"></i>
+    </button>
+</section>
+
+
+<!-- ================================================================
+     9. CIERRE
+================================================================ -->
+<section id="cierre" class="screen" style="justify-content:center;text-align:center;">
+
+    <div class="badge-ring">
+        <div class="badge-inner">
+            <div class="badge-ico">🏅</div>
+            <div class="badge-lbl">Experto en<br>Funciones<br>y Rangos</div>
+        </div>
+    </div>
+
+    <h2 class="cierre-titulo">¡Clase 4 Completada!</h2>
+    <p class="cierre-sub">Ahora entiendes cómo Excel organiza datos en celdas, cómo funcionan los rangos y cómo aplicar funciones profesionales.</p>
+
+    <div class="resumen-chips">
+        <div class="chip">📦 Celdas (A1, B3)</div>
+        <div class="chip">🔗 Referencias</div>
+        <div class="chip">📐 Rangos (A1:A5)</div>
+        <div class="chip">Σ SUMA</div>
+        <div class="chip">x̄ PROMEDIO</div>
+        <div class="chip">↓ MIN</div>
+        <div class="chip">↑ MAX</div>
+        <div class="chip">🎮 Rango Explorer</div>
+        <div class="chip">🔬 Simulador</div>
+        <div class="chip">⚡ Reto Extra</div>
+    </div>
+
+    <p style="font-size:1.1rem;font-weight:700;color:#555;max-width:500px;line-height:1.7;">
+        En la <strong>Clase 5</strong> aprenderás a crear <strong>gráficas de barras y pasteles</strong> con tus tablas. ¡Lo más visual de Excel! 📊
+    </p>
+
+    <div style="margin-top:1.5rem;">
+        <button class="btn btn-verde" onclick="reiniciarTodo()"><i class="fa-solid fa-rotate-left"></i> Practicar Nuevamente</button>
+        <button class="btn btn-amarillo" onclick="navegar('portada')"><i class="fa-solid fa-house"></i> Portada</button>
+    </div>
+</section>
+
+
+<!-- ================================================================
+     JAVASCRIPT
+================================================================ -->
+<script>
+/* ─────────────────────────────────────────────────
+   AUDIO
+───────────────────────────────────────────────── */
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+function nota(f,t,d){
+    try {
+        const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+        o.type=t;o.frequency.value=f;o.connect(g);g.connect(audioCtx.destination);o.start();
+        g.gain.setValueAtTime(.2,audioCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+d);
+        o.stop(audioCtx.currentTime+d);
+    }catch(e){}
+}
+function sonOk()    { nota(523,'triangle',.12); setTimeout(()=>nota(659,'triangle',.2),130); }
+function sonError() { nota(160,'sawtooth',.3); }
+function sonClic()  { nota(400,'sine',.06); }
+
+/* ─────────────────────────────────────────────────
+   TOAST
+───────────────────────────────────────────────── */
+function toast(txt, err=false){
+    const el=document.getElementById('toast');
+    document.getElementById('toast-txt').innerText=txt;
+    el.classList.toggle('error',err);
+    el.classList.add('show');
+    err ? sonError() : sonOk();
+    setTimeout(()=>el.classList.remove('show'),3000);
+}
+
+/* ─────────────────────────────────────────────────
+   NAVEGACIÓN
+───────────────────────────────────────────────── */
+function navegar(id){
+    sonClic();
+    document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    window.scrollTo(0,0);
+    if(id==='teoria')    { mostrarPrimerTab('teoria'); construirRangoDemos(); }
+    if(id==='exploracion') iniciarExploracion();
+    if(id==='tablas')    iniciarTablas();
+    if(id==='simulador') iniciarSimulador();
+    if(id==='quiz')      iniciarQuiz();
+    if(id==='practica')  reiniciarPrac();
+    if(id==='reto')      iniciarReto();
+}
+function reiniciarTodo(){ navegar('portada'); }
+
+/* ─────────────────────────────────────────────────
+   TABS
+───────────────────────────────────────────────── */
+function switchTab(sid,pid,btn){
+    sonClic();
+    const sc=document.getElementById(sid);
+    sc.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('activo'));
+    sc.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('activo'));
+    btn.classList.add('activo');
+    document.getElementById(pid).classList.add('activo');
+}
+function mostrarPrimerTab(sid){
+    const sc=document.getElementById(sid);
+    const btns=sc.querySelectorAll('.tab-btn');
+    const panels=sc.querySelectorAll('.tab-panel');
+    btns.forEach(b=>b.classList.remove('activo'));
+    panels.forEach(p=>p.classList.remove('activo'));
+    if(btns[0])   btns[0].classList.add('activo');
+    if(panels[0]) panels[0].classList.add('activo');
+}
+
+/* ─────────────────────────────────────────────────
+   DEMOS DE RANGOS EN TEORÍA
+───────────────────────────────────────────────── */
+function construirRangoDemos(){
+    const cont=document.getElementById('rango-demos');
+    if(!cont || cont.children.length>0) return;
+    const ejemplos=[
+        { label:'A1:A5', col1:'A',r1:1, col2:'A',r2:5 },
+        { label:'B2:D2', col1:'B',r1:2, col2:'D',r2:2 },
+        { label:'B2:C4', col1:'B',r1:2, col2:'C',r2:4 },
+    ];
+    const cols=['A','B','C','D'];
+    ejemplos.forEach(ej=>{
+        const wrap=document.createElement('div');
+        wrap.style.cssText='display:flex;flex-direction:column;align-items:center;gap:.4rem;';
+        const lbl=document.createElement('div');
+        lbl.style.cssText='font-family:Courier New,monospace;font-weight:900;font-size:.95rem;color:var(--verde);';
+        lbl.innerText=ej.label;
+        const grd=document.createElement('div');
+        grd.className='rango-demo';
+        const bar=document.createElement('div'); bar.className='rango-bar'; bar.innerText='📊 Rango';
+        const g=document.createElement('div');
+        g.className='rango-grid';
+        g.style.gridTemplateColumns=`24px repeat(4, 32px)`;
+        g.style.gridTemplateRows=`22px repeat(5, 28px)`;
+        // Headers
+        ['',...cols].forEach(c=>{
+            const h=document.createElement('div');
+            h.className='rng-hdr'; h.innerText=c;
+            g.appendChild(h);
+        });
+        // Rows
+        for(let r=1;r<=5;r++){
+            const rh=document.createElement('div');
+            rh.className='rng-hdr'; rh.innerText=r;
+            g.appendChild(rh);
+            cols.forEach(c=>{
+                const cell=document.createElement('div');
+                cell.className='rng-cell';
+                const ci=cols.indexOf(c), ci1=cols.indexOf(ej.col1), ci2=cols.indexOf(ej.col2);
+                const inRange=(r>=ej.r1&&r<=ej.r2&&ci>=ci1&&ci<=ci2);
+                if(inRange) cell.classList.add('rng-hl');
+                cell.innerText=inRange?'✓':'';
+                g.appendChild(cell);
+            });
+        }
+        grd.appendChild(bar); grd.appendChild(g);
+        wrap.appendChild(lbl); wrap.appendChild(grd);
+        cont.appendChild(wrap);
+    });
+}
+
+/* ─────────────────────────────────────────────────
+   EXPLORACIÓN DE RANGOS
+───────────────────────────────────────────────── */
+const COLS=['A','B','C','D','E'];
+const ROWS=6;
+
+const gridData={
+    A1:12,B1:25,C1:8,D1:31,E1:17,
+    A2:45,B2:9, C2:22,D2:14,E2:38,
+    A3:7, B3:56,C3:11,D3:29,E3:6,
+    A4:33,B4:18,C4:44,D4:5, E4:27,
+    A5:19,B5:42,C5:3, D5:16,E5:51,
+    A6:28,B6:13,C6:36,D6:48,E6:10,
+};
+
+const rangoDesafios=[
+    { range:'A1:A4', desc:'Selecciona la columna A, desde la fila 1 hasta la 4 (columna vertical).' },
+    { range:'B2:B5', desc:'Selecciona la columna B, desde la fila 2 hasta la 5.' },
+    { range:'C1:E1', desc:'Selecciona la fila 1, desde la columna C hasta la E (fila horizontal).' },
+    { range:'A3:C5', desc:'Selecciona el rectángulo desde A3 (arriba izquierda) hasta C5 (abajo derecha).' },
+];
+
+let explDesafioIdx=0;
+let explSelStart=null;
+let explCompletos=0;
+
+function iniciarExploracion(){
+    explDesafioIdx=0; explSelStart=null; explCompletos=0;
+    construirDots();
+    construirGridSheet();
+    mostrarDesafio();
+}
+
+function construirDots(){
+    const cont=document.getElementById('expl-dots');
+    cont.innerHTML='';
+    rangoDesafios.forEach((_,i)=>{
+        const d=document.createElement('div');
+        d.className='fase-dot'+(i===0?' activo':'');
+        d.id=`fd-${i}`;
+        cont.appendChild(d);
+    });
+}
+
+function actualizarDots(){
+    rangoDesafios.forEach((_,i)=>{
+        const d=document.getElementById(`fd-${i}`);
+        if(d) d.classList.toggle('activo', i<=explDesafioIdx);
+    });
+}
+
+function construirGridSheet(){
+    const sheet=document.getElementById('expl-sheet');
+    sheet.innerHTML='';
+    const g=document.createElement('div');
+    g.className='grid-sheet';
+    g.style.gridTemplateColumns=`34px repeat(${COLS.length}, 54px)`;
+    g.style.gridTemplateRows=`28px repeat(${ROWS}, 34px)`;
+
+    // Corner
+    const corner=document.createElement('div');
+    corner.className='grid-corner';
+    corner.style.cssText='padding:.25rem;border-right:1.5px solid #ddd;border-bottom:1.5px solid #ddd;';
+    g.appendChild(corner);
+
+    // Col headers
+    COLS.forEach(c=>{
+        const h=document.createElement('div');
+        h.className='grid-col-h'; h.id=`gch-${c}`; h.innerText=c;
+        g.appendChild(h);
+    });
+
+    // Rows
+    for(let r=1;r<=ROWS;r++){
+        const rh=document.createElement('div');
+        rh.className='grid-row-h'; rh.id=`grh-${r}`; rh.innerText=r;
+        g.appendChild(rh);
+        COLS.forEach(c=>{
+            const id=`${c}${r}`;
+            const cell=document.createElement('div');
+            cell.className='grid-cell';
+            cell.id=`gc-${id}`;
+            cell.innerText=gridData[id]||'';
+            cell.setAttribute('data-col',c);
+            cell.setAttribute('data-row',r);
+            cell.onclick=()=>clickGridCell(c,r);
+            g.appendChild(cell);
+        });
+    }
+    sheet.appendChild(g);
+}
+
+function clickGridCell(col, row){
+    sonClic();
+    const id=`${col}${row}`;
+    if(!explSelStart){
+        // Primera celda
+        limpiarClasesGrid();
+        explSelStart={col,row};
+        document.getElementById(`gc-${id}`).classList.add('sel-start');
+        document.getElementById(`gch-${col}`).classList.add('col-hl');
+        document.getElementById(`grh-${row}`).classList.add('row-hl');
+        document.getElementById('expl-ref').innerText=id;
+        document.getElementById('expl-fx').innerText=`Inicio: ${id} — Ahora haz clic en la celda FINAL del rango.`;
+        document.getElementById('expl-feedback').className='rango-feedback neutral';
+        document.getElementById('expl-feedback').innerHTML=`📌 Inicio: <strong>${id}</strong>. Ahora haz clic en la celda final del rango.`;
+    } else {
+        // Segunda celda → formar rango
+        const norm=normalizeRange(explSelStart.col, explSelStart.row, col, row);
+        resaltarRango(norm);
+        document.getElementById('expl-ref').innerText=norm;
+        document.getElementById('expl-fx').innerText=`=SUMA(${norm})`;
+        validarDesafio(norm);
+        explSelStart=null;
+    }
+}
+
+function normalizeRange(c1,r1,c2,r2){
+    const ci1=COLS.indexOf(c1), ci2=COLS.indexOf(c2);
+    const minC=Math.min(ci1,ci2), maxC=Math.max(ci1,ci2);
+    const minR=Math.min(r1,r2),   maxR=Math.max(r1,r2);
+    if(minC===maxC) return `${COLS[minC]}${minR}:${COLS[maxC]}${maxR}`;
+    return `${COLS[minC]}${minR}:${COLS[maxC]}${maxR}`;
+}
+
+function resaltarRango(rangeStr){
+    limpiarClasesGrid();
+    const m=rangeStr.match(/^([A-E])(\d+):([A-E])(\d+)$/);
+    if(!m) return;
+    const c1=COLS.indexOf(m[1]),r1=parseInt(m[2]);
+    const c2=COLS.indexOf(m[3]),r2=parseInt(m[4]);
+    for(let r=Math.min(r1,r2);r<=Math.max(r1,r2);r++){
+        for(let c=Math.min(c1,c2);c<=Math.max(c1,c2);c++){
+            const el=document.getElementById(`gc-${COLS[c]}${r}`);
+            if(el) el.classList.add('rng-sel');
+        }
+    }
+    // Highlight headers
+    for(let c=Math.min(c1,c2);c<=Math.max(c1,c2);c++) document.getElementById(`gch-${COLS[c]}`).classList.add('col-hl');
+    for(let r=Math.min(r1,r2);r<=Math.max(r1,r2);r++) document.getElementById(`grh-${r}`).classList.add('row-hl');
+}
+
+function limpiarClasesGrid(){
+    COLS.forEach(c=>{ const h=document.getElementById(`gch-${c}`); if(h) h.classList.remove('col-hl'); });
+    for(let r=1;r<=ROWS;r++){ const h=document.getElementById(`grh-${r}`); if(h) h.classList.remove('row-hl'); }
+    COLS.forEach(c=>{ for(let r=1;r<=ROWS;r++){
+        const el=document.getElementById(`gc-${c}${r}`);
+        if(el) el.classList.remove('sel-start','rng-sel','rng-ok','rng-err');
+    }});
+}
+
+function validarDesafio(selectedRange){
+    const expected=rangoDesafios[explDesafioIdx].range;
+    const fb=document.getElementById('expl-feedback');
+
+    if(selectedRange.toUpperCase()===expected.toUpperCase()){
+        // Correcto
+        resaltarRangoOk(selectedRange);
+        fb.className='rango-feedback ok';
+        // Calcular SUMA del rango para mostrar
+        const nums=getRangeValues(selectedRange, gridData);
+        const suma=nums.reduce((a,b)=>a+b,0);
+        fb.innerHTML=`✅ ¡Excelente! Seleccionaste <strong>${selectedRange}</strong> correctamente. =SUMA(${selectedRange}) = <strong>${suma}</strong>`;
+        toast(`¡Has seleccionado correctamente el rango ${selectedRange}! 🎉`);
+        explCompletos++;
+
+        setTimeout(()=>{
+            if(explDesafioIdx < rangoDesafios.length-1){
+                explDesafioIdx++;
+                actualizarDots();
+                mostrarDesafio();
+                limpiarClasesGrid();
+                construirGridSheet();
+                fb.className='rango-feedback neutral';
+                fb.innerHTML='👆 Haz clic en la <strong>primera celda</strong> del rango para comenzar.';
+            } else {
+                fb.className='rango-feedback ok';
+                fb.innerHTML='🏆 ¡Completaste todos los desafíos de rangos! Eres un experto. ¡Sigue adelante!';
+                toast('🏆 ¡Completaste todos los desafíos! Eres un maestro de los rangos.');
+            }
+        }, 2000);
+    } else {
+        // Incorrecto
+        resaltarRangoErr(selectedRange);
+        fb.className='rango-feedback err';
+        fb.innerHTML=`❌ Seleccionaste <strong>${selectedRange}</strong>, pero el rango pedido es <strong>${expected}</strong>. ¡Inténtalo de nuevo!`;
+        toast(`Ese es el rango ${selectedRange}. Necesitas seleccionar ${expected}.`, true);
+        setTimeout(()=>{ limpiarClasesGrid(); construirGridSheet(); explSelStart=null;
+            fb.className='rango-feedback neutral';
+            fb.innerHTML='👆 Haz clic en la <strong>primera celda</strong> del rango para comenzar.';
+        }, 2000);
+    }
+}
+
+function resaltarRangoOk(rangeStr){
+    limpiarClasesGrid();
+    const m=rangeStr.match(/^([A-E])(\d+):([A-E])(\d+)$/);
+    if(!m) return;
+    const c1=COLS.indexOf(m[1]),r1=parseInt(m[2]),c2=COLS.indexOf(m[3]),r2=parseInt(m[4]);
+    for(let r=Math.min(r1,r2);r<=Math.max(r1,r2);r++)
+        for(let c=Math.min(c1,c2);c<=Math.max(c1,c2);c++){
+            const el=document.getElementById(`gc-${COLS[c]}${r}`);
+            if(el) el.classList.add('rng-ok');
+        }
+}
+
+function resaltarRangoErr(rangeStr){
+    const m=rangeStr.match(/^([A-E])(\d+):([A-E])(\d+)$/);
+    if(!m) return;
+    const c1=COLS.indexOf(m[1]),r1=parseInt(m[2]),c2=COLS.indexOf(m[3]),r2=parseInt(m[4]);
+    for(let r=Math.min(r1,r2);r<=Math.max(r1,r2);r++)
+        for(let c=Math.min(c1,c2);c<=Math.max(c1,c2);c++){
+            const el=document.getElementById(`gc-${COLS[c]}${r}`);
+            if(el) el.classList.add('rng-err');
+        }
+}
+
+function mostrarDesafio(){
+    const d=rangoDesafios[explDesafioIdx];
+    document.getElementById('expl-reto-chip').innerText=d.range;
+    document.getElementById('expl-reto-desc').innerText=`Desafío ${explDesafioIdx+1}: ${d.desc}`;
+    actualizarDots();
+}
+
+function limpiarSeleccion(){ sonClic(); explSelStart=null; limpiarClasesGrid(); construirGridSheet();
+    document.getElementById('expl-feedback').className='rango-feedback neutral';
+    document.getElementById('expl-feedback').innerHTML='👆 Haz clic en la <strong>primera celda</strong> del rango para comenzar.';
+    document.getElementById('expl-ref').innerText='—';
+    document.getElementById('expl-fx').innerText='Haz clic en una celda para empezar...';
+}
+
+/* ─────────────────────────────────────────────────
+   TABLAS REALES
+───────────────────────────────────────────────── */
+const teNotas={B2:80,B3:90,B4:70,B5:100};
+const teResultados={
+    suma:     { val: 340, el: 'paso-r-suma' },
+    promedio: { val: 85,  el: 'paso-r-prom' },
+    min:      { val: 70,  el: 'paso-r-min'  },
+    max:      { val: 100, el: 'paso-r-max'  },
+};
+
+function iniciarTablas(){
+    ['B2','B3','B4','B5'].forEach(id=>{
+        const el=document.getElementById(`te-${id}`);
+        if(el){ el.className='nota'; el.classList.remove('te-cell-hl','te-cell-ani'); }
+    });
+    const res=document.getElementById('te-resultado');
+    if(res){ res.innerText='—'; res.style.color='var(--naranja)'; }
+    Object.values(teResultados).forEach(r=>{
+        const el=document.getElementById(r.el);
+        if(el) el.innerText='= ?';
+    });
+}
+
+function activarPasoTabla(fn, btnEl){
+    sonClic();
+    // Limpiar resaltados previos
+    ['B2','B3','B4','B5'].forEach(id=>{
+        const el=document.getElementById(`te-${id}`);
+        if(el){ el.classList.remove('te-cell-hl','te-cell-ani'); }
+    });
+    // Aplicar animación al rango
+    setTimeout(()=>{
+        ['B2','B3','B4','B5'].forEach(id=>{
+            const el=document.getElementById(`te-${id}`);
+            if(el){ el.classList.add('te-cell-hl','te-cell-ani'); }
+        });
+    },50);
+
+    // Calcular y mostrar resultado
+    const nums=Object.values(teNotas);
+    let result, formula, color;
+    if(fn==='suma')     { result=nums.reduce((a,b)=>a+b,0); formula='=SUMA(B2:B5)';     color='var(--verde)'; }
+    if(fn==='promedio') { result=nums.reduce((a,b)=>a+b,0)/nums.length; formula='=PROMEDIO(B2:B5)'; color='var(--azul)'; }
+    if(fn==='min')      { result=Math.min(...nums); formula='=MIN(B2:B5)';      color='var(--naranja)'; }
+    if(fn==='max')      { result=Math.max(...nums); formula='=MAX(B2:B5)';      color='var(--morado)'; }
+    result=Math.round(result*100)/100;
+
+    const res=document.getElementById('te-resultado');
+    res.innerText=result; res.style.color=color;
+
+    const btn=document.getElementById(teResultados[fn]?.el||`paso-r-${fn}`);
+    if(btn) btn.innerText=`= ${result}`;
+
+    // Resaltar botón activo
+    document.querySelectorAll('.paso-btn').forEach(b=>b.classList.remove('activo'));
+    if(btnEl) btnEl.classList.add('activo');
+
+    toast(`¡Correcto! ${formula} = ${result} 🌟`);
+}
+
+/* ─────────────────────────────────────────────────
+   UTILIDADES DE RANGO Y CÁLCULO
+───────────────────────────────────────────────── */
+function getRangeValues(rangeStr, data){
+    const m=rangeStr.toUpperCase().match(/^([A-Z])(\d+):([A-Z])(\d+)$/);
+    if(!m) return [];
+    const cols='ABCDEFGHIJ'.split('');
+    const c1=cols.indexOf(m[1]),r1=parseInt(m[2]),c2=cols.indexOf(m[3]),r2=parseInt(m[4]);
+    const vals=[];
+    for(let r=Math.min(r1,r2);r<=Math.max(r1,r2);r++)
+        for(let c=Math.min(c1,c2);c<=Math.max(c1,c2);c++){
+            const k=`${cols[c]}${r}`;
+            if(data[k]!==undefined) vals.push(parseFloat(data[k]));
+        }
+    return vals;
+}
+
+function calcFn(fn,nums){
+    if(!nums||!nums.length) return null;
+    const n=nums.filter(x=>!isNaN(x));
+    if(!n.length) return null;
+    if(fn==='SUMA')     return n.reduce((a,b)=>a+b,0);
+    if(fn==='PROMEDIO') return n.reduce((a,b)=>a+b,0)/n.length;
+    if(fn==='MIN')      return Math.min(...n);
+    if(fn==='MAX')      return Math.max(...n);
+    return null;
+}
+
+function fmt(v){ return v!==null ? Math.round(v*100)/100 : null; }
+
+/* ─────────────────────────────────────────────────
+   SIMULADOR DE FUNCIONES
+───────────────────────────────────────────────── */
+const simData={
+    B2:80,C2:90,D2:85,
+    B3:75,C3:80,D3:95,
+    B4:100,C4:90,D4:95,
+};
+
+function iniciarSimulador(){
+    document.getElementById('sim-range-inp').value='B2:D4';
+    simLimpiarResult();
+    limpiarSimHl();
+}
+
+function simLimpiarResult(){
+    const rb=document.getElementById('sim-res-box');
+    rb.className='sim-result-box';
+    document.getElementById('srb-formula').innerText='—';
+    document.getElementById('srb-result').innerText='—';
+    document.getElementById('srb-result').style.color='#ccc';
+    document.getElementById('srb-note').innerText='';
+    document.getElementById('sim-ref').innerText='—';
+    document.getElementById('sim-fx-val').innerText='Elige un rango y función...';
+    const rr=document.getElementById('sim-result-row');
+    rr.style.display='none';
+    limpiarSimHl();
+}
+
+function limpiarSimHl(){
+    ['B2','C2','D2','B3','C3','D3','B4','C4','D4'].forEach(id=>{
+        const el=document.getElementById(`sim-${id}`);
+        if(el) el.classList.remove('hl');
+    });
+    const rr=document.getElementById('sim-result-row');
+    rr.style.display='none';
+}
+
+function setSimRange(range){ sonClic(); document.getElementById('sim-range-inp').value=range; simLimpiarResult(); }
+
+const simFnColors={ SUMA:'lit-s', PROMEDIO:'lit-p', MIN:'lit-mi', MAX:'lit-mx' };
+const simFnEmoji={ SUMA:'Σ', PROMEDIO:'x̄', MIN:'↓', MAX:'↑' };
+
+function aplicarSimFn(fn){
+    sonClic();
+    const rangeStr=document.getElementById('sim-range-inp').value.trim().toUpperCase();
+    if(!rangeStr){
+        toast('Escribe un rango primero. Ej: B2:D4',true);
+        return;
+    }
+    const m=rangeStr.match(/^([A-Z])(\d+):([A-Z])(\d+)$/);
+    if(!m){
+        toast('Formato de rango incorrecto. Usa: Letra+Número:Letra+Número (ej: B2:D4)',true);
+        return;
+    }
+
+    const nums=getRangeValues(rangeStr, simData);
+    if(nums.length===0){
+        toast(`El rango ${rangeStr} no tiene datos. Usa: B2:D4, B2:B4, C2:C4, etc.`,true);
+        return;
+    }
+
+    const result=fmt(calcFn(fn,nums));
+    const formula=`=${fn}(${rangeStr})`;
+
+    // Resaltar celdas
+    limpiarSimHl();
+    const cols='ABCDEFGHIJ'.split('');
+    const c1=cols.indexOf(m[1]),r1=parseInt(m[2]),c2=cols.indexOf(m[3]),r2=parseInt(m[4]);
+    for(let r=Math.min(r1,r2);r<=Math.max(r1,r2);r++)
+        for(let c=Math.min(c1,c2);c<=Math.max(c1,c2);c++){
+            const el=document.getElementById(`sim-${cols[c]}${r}`);
+            if(el) el.classList.add('hl');
+        }
+
+    // Mostrar fila de resultado
+    const rr=document.getElementById('sim-result-row');
+    rr.style.display='';
+    rr.innerText=`${simFnEmoji[fn]} ${formula} = ${result}`;
+
+    // Panel de control
+    const rb=document.getElementById('sim-res-box');
+    rb.className=`sim-result-box ${simFnColors[fn]}`;
+    document.getElementById('srb-formula').innerText=formula;
+    document.getElementById('srb-result').innerText=result;
+    const colors={ SUMA:'var(--verde)', PROMEDIO:'var(--azul)', MIN:'var(--naranja)', MAX:'var(--morado)' };
+    document.getElementById('srb-result').style.color=colors[fn];
+    document.getElementById('srb-note').innerText=`Rango ${rangeStr}: ${nums.join(', ')}`;
+
+    // Barra de fórmulas
+    document.getElementById('sim-ref').innerText=rangeStr;
+    document.getElementById('sim-fx-val').innerText=formula;
+
+    const msgs=['¡Excelente cálculo! 🌟','Función aplicada correctamente. 💯','¡Vas muy bien! 🚀','¡Perfecto! Excel haría exactamente eso. ✅'];
+    toast(msgs[Math.floor(Math.random()*msgs.length)]);
+}
+
+/* ─────────────────────────────────────────────────
+   QUIZ
+───────────────────────────────────────────────── */
+const preguntas=[
+    { p:'¿Qué representa la LETRA en una referencia de celda como B3?',
+      o:['La fila','La columna','El valor de la celda'], c:1 },
+    { p:'¿Qué representa el NÚMERO en una referencia de celda como B3?',
+      o:['La columna','El valor de la celda','La fila'], c:2 },
+    { p:'¿Qué es un rango en Excel?',
+      o:['Un solo número en una celda','Un grupo de celdas consecutivas seleccionadas','El nombre del archivo Excel'], c:1 },
+    { p:'¿Cuántas celdas tiene el rango A1:A5?',
+      o:['3 celdas','5 celdas','10 celdas'], c:1 },
+    { p:'¿Qué función calcula la suma del rango B2:B8?',
+      o:['=SUMA(B2+B8)','=SUMA(B2:B8)','=SUMA[B2:B8]'], c:1 },
+    { p:'¿Qué función encuentra el valor MAYOR del rango C1:C5?',
+      o:['=MIN(C1:C5)','=PROMEDIO(C1:C5)','=MAX(C1:C5)'], c:2 },
+    { p:'¿Qué función encuentra el valor MENOR del rango A2:A8?',
+      o:['=MIN(A2:A8)','=MAX(A2:A8)','=SUMA(A2:A8)'], c:0 },
+    { p:'¿Qué función calcula el promedio del rango D1:D4?',
+      o:['=SUMA(D1:D4)','=PROMEDIO(D1:D4)','=MIN(D1:D4)'], c:1 },
+    { p:'Si B2=80, B3=90, B4=70, ¿qué resultado da =SUMA(B2:B4)?',
+      o:['90','240','80'], c:1 },
+    { p:'¿Cuál de estos es un formato CORRECTO para escribir un rango?',
+      o:['A5-B8','A1:A5','A1 hasta A5'], c:1 },
+];
+
+let qIdx=0, qPts=0, qBlk=false;
+
+function iniciarQuiz(){
+    qIdx=0; qPts=0; qBlk=false;
+    document.getElementById('quiz-pts').innerText=0;
+    document.getElementById('quiz-num').innerText=1;
+    document.getElementById('quiz-res').classList.remove('visible');
+    document.getElementById('quiz-area').style.display='block';
+    renderQ();
+}
+
+function renderQ(){
+    if(qIdx>=preguntas.length){ mostrarResQuiz(); return; }
+    qBlk=false;
+    document.getElementById('quiz-prog').style.width=`${(qIdx/preguntas.length)*100}%`;
+    document.getElementById('quiz-num').innerText=qIdx+1;
+    const q=preguntas[qIdx];
+    document.getElementById('quiz-qtxt').innerText=`❓ ${q.p}`;
+    const letras=['A','B','C'];
+    const cont=document.getElementById('quiz-opts-cont');
+    cont.innerHTML='';
+    q.o.forEach((op,i)=>{
+        const b=document.createElement('button');
+        b.className='opt-btn';
+        b.innerHTML=`<span class="letra">${letras[i]}</span>${op}`;
+        b.onclick=()=>checkQ(i,q.c,b);
+        cont.appendChild(b);
+    });
+}
+
+function checkQ(sel,cor,btnEl){
+    if(qBlk) return;
+    qBlk=true;
+    const bts=document.querySelectorAll('.opt-btn');
+    if(sel===cor){
+        qPts+=10;
+        document.getElementById('quiz-pts').innerText=qPts;
+        btnEl.classList.add('correcta');
+        toast('¡Correcto! 🌟 +10 puntos');
+        qIdx++;
+        setTimeout(renderQ,1100);
+    } else {
+        btnEl.classList.add('incorrecta');
+        bts[cor].classList.add('correcta');
+        toast('¡Casi! Mira la respuesta correcta. 💪',true);
+        setTimeout(()=>{ bts.forEach(b=>b.classList.remove('incorrecta','correcta')); qBlk=false; },1900);
+    }
+}
+
+function mostrarResQuiz(){
+    document.getElementById('quiz-area').style.display='none';
+    document.getElementById('quiz-prog').style.width='100%';
+    document.getElementById('quiz-res').classList.add('visible');
+    let em,ti,tx;
+    if(qPts===100){ em='🏆'; ti='¡Puntaje Perfecto!'; tx='¡Respondiste las 10 preguntas sin error! ¡Eres un experto en rangos y funciones!'; }
+    else if(qPts>=70){ em='🌟'; ti='¡Excelente Trabajo!'; tx=`Lograste ${qPts}/100. ¡Muy bien! Repasa e intenta de nuevo para mejorar.`; }
+    else { em='💪'; ti='¡Sigue Practicando!'; tx=`Obtuviste ${qPts}/100. Repasa la teoría e inténtalo de nuevo.`; }
+    document.getElementById('res-emoji').innerText=em;
+    document.getElementById('res-tit').innerText=ti;
+    document.getElementById('res-txt').innerText=tx;
+    toast(`${em} ¡Quiz terminado! ${qPts}/100 puntos`);
+}
+
+/* ─────────────────────────────────────────────────
+   PRÁCTICA – REGISTRO DE CALIFICACIONES
+───────────────────────────────────────────────── */
+const pracData={
+    B2:80,C2:90,D2:85,
+    B3:75,C3:80,D3:95,
+    B4:100,C4:90,D4:95,
+};
+
+// Respuestas esperadas
+const pracExpected={
+    suma: { fn:'SUMA', value:255, accept:['B2:D2'] },
+    prom: { fn:'PROMEDIO', value:85, accept:['B2:D2'] },
+    min:  { fn:'MIN', value:75,  accept:['B2:D4','B2:D3','B2:D2','B3:D3','B3:B4'] },
+    max:  { fn:'MAX', value:100, accept:['B2:D4','B4:D4','B4:B4'] },
+};
+
+let pracOk={suma:false, prom:false, min:false, max:false};
+
+function reiniciarPrac(){
+    pracOk={suma:false,prom:false,min:false,max:false};
+    ['pi-suma','pi-prom','pi-min','pi-max'].forEach(id=>{
+        const el=document.getElementById(id);
+        if(el){ el.value=''; el.className='prac-inp'; }
+    });
+    ['lg-ps','lg-pp','lg-pmi','lg-pmx'].forEach(id=>{
+        const el=document.getElementById(id);
+        if(el) el.classList.remove('ok');
+    });
+    document.getElementById('btn-prac-next').style.display='none';
+}
+
+function parsearFormula(input, data){
+    input=(input||'').trim().toUpperCase();
+    if(!input.startsWith('=')) return {ok:false, msg:'¡Falta el = al inicio! Ejemplo: =SUMA(B2:D2)'};
+    const m=input.match(/^=(SUMA|PROMEDIO|MIN|MAX)\(([A-Z]\d+:[A-Z]\d+)\)$/);
+    if(!m) return {ok:false, msg:'Usa el formato correcto: =FUNCIÓN(rango). Ejemplo: =SUMA(B2:D2)'};
+    const fn=m[1], rangeStr=m[2];
+    const nums=getRangeValues(rangeStr, data);
+    if(!nums.length) return {ok:false, msg:`El rango ${rangeStr} no tiene datos disponibles.`};
+    const result=fmt(calcFn(fn,nums));
+    return {ok:true, fn, range:rangeStr, result};
+}
+
+function checkPrac(campo){
+    const ids={suma:'pi-suma',prom:'pi-prom',min:'pi-min',max:'pi-max'};
+    const logros={suma:'lg-ps',prom:'lg-pp',min:'lg-pmi',max:'lg-pmx'};
+    const el=document.getElementById(ids[campo]);
+    const exp=pracExpected[campo];
+    const ev=parsearFormula(el.value, pracData);
+
+    if(!ev.ok){ el.className='prac-inp err'; toast(ev.msg,true); return; }
+    if(ev.fn!==exp.fn){ el.className='prac-inp err'; toast(`Usa la función ${exp.fn}, no ${ev.fn}.`,true); return; }
+
+    if(Math.abs(ev.result-exp.value)<0.01){
+        el.className='prac-inp ok';
+        pracOk[campo]=true;
+        document.getElementById(logros[campo]).classList.add('ok');
+        toast(`✅ ¡Correcto! =${ev.fn}(${ev.range}) = ${ev.result} 🌟`);
+        verificarPracCompleto();
+    } else {
+        el.className='prac-inp err';
+        toast(`${ev.fn}(${ev.range}) da ${ev.result}, pero el resultado esperado es ${exp.value}. ¿Tienes el rango correcto?`,true);
+    }
+}
+
+function checkAllPrac(){ ['suma','prom','min','max'].forEach(c=>checkPrac(c)); }
+
+function verificarPracCompleto(){
+    if(Object.values(pracOk).every(v=>v)){
+        toast('🏆 ¡Excelente! Completaste todas las fórmulas con rangos correctamente!');
+        document.getElementById('btn-prac-next').style.display='inline-flex';
+    }
+}
+
+/* ─────────────────────────────────────────────────
+   RETO EXTRA
+───────────────────────────────────────────────── */
+const ventasData={B2:1200,B3:1800,B4:1500,B5:2100,B6:1650};
+const retoExp={
+    suma: { fn:'SUMA', value:8250 },
+    prom: { fn:'PROMEDIO', value:1650 },
+    max:  { fn:'MAX', value:2100 },
+    min:  { fn:'MIN', value:1200 },
+};
+let retoOk=0;
+
+function iniciarReto(){
+    retoOk=0;
+    actualizarRetoProg();
+    document.getElementById('btn-reto-next').style.display='none';
+    ['ri-suma','ri-prom','ri-max','ri-min'].forEach(id=>{
+        const el=document.getElementById(id);
+        el.value=''; el.className='ri-inp'; el.readOnly=false;
+    });
+}
+
+function checkReto(campo, esperado){
+    const el=document.getElementById(`ri-${campo}`);
+    const exp=retoExp[campo];
+    const ev=parsearFormula(el.value, ventasData);
+
+    if(!ev.ok){ el.classList.add('err'); el.classList.remove('ok'); toast(ev.msg,true); return; }
+    if(ev.fn!==exp.fn){ el.classList.add('err'); el.classList.remove('ok');
+        toast(`Usa la función ${exp.fn} para esta operación.`,true); return; }
+    if(Math.abs(ev.result-esperado)<0.01){
+        el.classList.remove('err'); el.classList.add('ok'); el.readOnly=true;
+        retoOk++;
+        actualizarRetoProg();
+        toast(`✅ ¡Correcto! =${ev.fn}(${ev.range}) = ${ev.result} 🌟`);
+        if(retoOk===4){
+            setTimeout(()=>{
+                toast('🏆 ¡Reto completado al 100%! ¡Eres un experto en rangos y funciones!');
+                document.getElementById('btn-reto-next').style.display='inline-flex';
+            },400);
+        }
+    } else {
+        el.classList.add('err'); el.classList.remove('ok');
+        toast(`${ev.fn}(${ev.range}) da ${ev.result}, pero se esperaba ${esperado}. Revisa el rango.`,true);
+        setTimeout(()=>el.classList.remove('err'),2000);
+    }
+}
+
+function verificarReto(){
+    sonClic();
+    const mapas={suma:8250, prom:1650, max:2100, min:1200};
+    Object.entries(mapas).forEach(([k,v])=>checkReto(k,v));
+}
+
+function actualizarRetoProg(){
+    document.getElementById('reto-ok').innerText=retoOk;
+    document.getElementById('reto-prog').style.width=`${(retoOk/4)*100}%`;
+}
+
+function reiniciarReto(){ sonClic(); iniciarReto(); }
+
+/* ─────────────────────────────────────────────────
+   INICIALIZACIÓN
+───────────────────────────────────────────────── */
+document.addEventListener('DOMContentLoaded', ()=>{
+    mostrarPrimerTab('teoria');
+});
+</script>
+</body>
+</html>
